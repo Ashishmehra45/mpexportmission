@@ -1,0 +1,255 @@
+@import "tailwindcss";
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-weight: 500;
+    background-color: #ffffff;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-serif-gov {
+    font-family: "Merriweather", Georgia, "Times New Roman", serif;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+}
+ @layer base {
+  body {
+    font-family: "Noto Sans", system-ui, -apple-system, sans-serif;
+    background-color: #ffffff;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-serif-gov {
+    font-family: "Noto Serif", Georgia, "Times New Roman", serif;
+  }
+}
+
+/* Standard Indian Government 3px top strip */
+.mp-tricolor-bar {
+  background: linear-gradient(
+    90deg,
+    #ff9933 0%,
+    #ff9933 33.33%,
+    #f1f5f9 33.33%,
+    #f1f5f9 66.66%,
+    #138808 66.66%,
+    #138808 100%
+  );
+}
+
+/* Subtle institutional grid overlay for hero */
+.mp-gov-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Official announcement ticker */
+@keyframes mp-ticker-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.mp-ticker-track {
+  animation: mp-ticker-scroll 34s linear infinite;
+}
+
+.mp-ticker-track.is-paused,
+.mp-ticker-wrap:hover .mp-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Dual institutional blue corridor ribbons */
+@keyframes mp-ribbon-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes mp-ribbon-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.mp-ribbon-left {
+  animation: mp-ribbon-left 30s linear infinite;
+}
+
+.mp-ribbon-right {
+  animation: mp-ribbon-right 34s linear infinite;
+}
+
+.mp-ribbon-band:hover .mp-ribbon-left,
+.mp-ribbon-band:hover .mp-ribbon-right {
+  animation-play-state: paused;
+}
+
+/* Subtle crane suspension bob */
+@keyframes mp-crane-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+.mp-crane-bob {
+  animation: mp-crane-bob 5s ease-in-out infinite;
+}
+
+/* Maritime institutional blue corrugated steel surfaces */
+.mp-steel-front {
+  background-color: #154378;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 26%, rgba(4, 18, 36, 0.24) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #154378 0px,
+      #154378 9px,
+      #0c2a4d 9px,
+      #0c2a4d 13px,
+      #2563a8 13px,
+      #2563a8 16px,
+      #174a85 16px,
+      #174a85 24px
+    );
+}
+
+.mp-steel-side {
+  background-color: #103561;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(4, 18, 36, 0.28) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #103561 0px,
+      #103561 8px,
+      #08203b 8px,
+      #08203b 12px,
+      #1d5594 12px,
+      #1d5594 15px,
+      #103561 15px,
+      #103561 22px
+    );
+}
+
+.mp-steel-roof {
+  background-color: #1f5ba0;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(11, 37, 69, 0.18) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #1f5ba0 0px,
+      #1f5ba0 9px,
+      #123c6d 9px,
+      #123c6d 12px,
+      #3b7cc4 12px,
+      #3b7cc4 16px,
+      #1f5ba0 16px,
+      #1f5ba0 24px
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-ticker-track,
+  .mp-ribbon-left,
+  .mp-ribbon-right,
+  .mp-crane-bob {
+    animation: none;
+  }
+}
+@keyframes mp-ribbon-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes mp-ribbon-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mp-ribbon-left {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: mp-ribbon-left 28s linear infinite;
+}
+
+.mp-ribbon-right {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: mp-ribbon-right 32s linear infinite;
+}
+
+.mp-ribbon-band:hover .mp-ribbon-left,
+.mp-ribbon-band:hover .mp-ribbon-right {
+  animation-play-state: paused;
+}
+
+.mp-crane-bob {
+  animation: mp-crane-bob 5s ease-in-out infinite;
+}
+
+@keyframes mp-crane-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+.mp-steel-front {
+  background-color: #154378;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0) 28%, rgba(4, 18, 36, 0.25) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #154378 0px,
+      #154378 9px,
+      #0c2a4d 9px,
+      #0c2a4d 13px,
+      #2563a8 13px,
+      #2563a8 16px,
+      #174a85 16px,
+      #174a85 24px
+    );
+}
+
+.mp-steel-side {
+  background-color: #103561;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(4, 18, 36, 0.28) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #103561 0px,
+      #103561 8px,
+      #08203b 8px,
+      #08203b 12px,
+      #1d5594 12px,
+      #1d5594 15px,
+      #103561 15px,
+      #103561 22px
+    );
+}
+
+.mp-steel-roof {
+  background-color: #1f5ba0;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(11, 37, 69, 0.18) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #1f5ba0 0px,
+      #1f5ba0 9px,
+      #123c6d 9px,
+      #123c6d 12px,
+      #3b7cc4 12px,
+      #3b7cc4 16px,
+      #1f5ba0 16px,
+      #1f5ba0 24px
+    );
+}
