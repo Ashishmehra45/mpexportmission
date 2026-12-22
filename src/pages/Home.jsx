@@ -139,10 +139,30 @@ const EXPORT_MILESTONES = [
 ];
 
 const PHASE_METRICS = [
-  { count: 8, padZero: 2, label: "Strategic Pillars", detail: "Core focus areas" },
-  { count: 17, padZero: 2, label: "Major Programmes", detail: "Flagship interventions" },
-  { count: 28, padZero: 2, label: "Phase-1 Objectives", detail: "Structured milestones" },
-  { count: 59, padZero: 2, label: "Time-bound Actions", detail: "Assigned & tracked" },
+  {
+    count: 8,
+    padZero: 2,
+    label: "Strategic Pillars",
+    detail: "Core focus areas",
+  },
+  {
+    count: 17,
+    padZero: 2,
+    label: "Major Programmes",
+    detail: "Flagship interventions",
+  },
+  {
+    count: 28,
+    padZero: 2,
+    label: "Phase-1 Objectives",
+    detail: "Structured milestones",
+  },
+  {
+    count: 59,
+    padZero: 2,
+    label: "Time-bound Actions",
+    detail: "Assigned & tracked",
+  },
 ];
 
 const EIGHT_PILLARS = [
@@ -465,14 +485,14 @@ function EmblemSeal({ src }) {
 
   if (src && !failed) {
     return (
-      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full">
+      <div className="h-12 w-12 shrink-0  rounded-full">
         <img
           src={src}
           alt="Government of Madhya Pradesh"
           fetchPriority="high"
           decoding="sync"
           onError={() => setFailed(true)}
-          className="h-full w-full scale-[1.22] object-cover object-center"
+          className="h-full w-full scale-[1.22] "
         />
       </div>
     );
@@ -501,7 +521,7 @@ function SectionHeading({ kicker, title, subtitle }) {
       {kicker && (
         <div className="flex items-center gap-2.5">
           <span className="h-[2px] w-7 bg-[#0B2545]" aria-hidden="true" />
-          <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-[#154378]">
+          <p className="text-[14px] font-bold uppercase tracking-[0.16em] text-[#154378]">
             {kicker}
           </p>
         </div>
@@ -568,7 +588,11 @@ function InstitutionalContainer3D({ pillarAngle, activeNum }) {
         targetRef.current.ry = pillarRef.current + swayY;
       }
 
-      const ease = draggingRef.current ? 0.25 : hoveringRef.current ? 0.16 : 0.08;
+      const ease = draggingRef.current
+        ? 0.25
+        : hoveringRef.current
+          ? 0.16
+          : 0.08;
       currRef.current.rx += (targetRef.current.rx - currRef.current.rx) * ease;
       currRef.current.ry += (targetRef.current.ry - currRef.current.ry) * ease;
 
@@ -582,7 +606,10 @@ function InstitutionalContainer3D({ pillarAngle, activeNum }) {
       }
 
       if (shadowRef.current) {
-        const sx = Math.max(-34, Math.min(34, -Math.sin((ry * Math.PI) / 180) * 26));
+        const sx = Math.max(
+          -34,
+          Math.min(34, -Math.sin((ry * Math.PI) / 180) * 26),
+        );
         const sc = 0.92 + Math.abs(Math.sin((ry * Math.PI) / 180)) * 0.2;
         shadowRef.current.style.transform = `translate3d(${sx.toFixed(
           1,
@@ -639,8 +666,14 @@ function InstitutionalContainer3D({ pillarAngle, activeNum }) {
     const r = stageRef.current?.getBoundingClientRect();
     if (!r) return;
     hoveringRef.current = true;
-    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    const nx = Math.max(
+      -1,
+      Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1),
+    );
+    const ny = Math.max(
+      -1,
+      Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1),
+    );
 
     targetRef.current = {
       rx: -14 - ny * 26,
@@ -721,7 +754,14 @@ function InstitutionalContainer3D({ pillarAngle, activeNum }) {
         fill="none"
         aria-hidden="true"
       >
-        <line x1="180" y1="0" x2="180" y2="18" stroke="#0B2545" strokeWidth="5" />
+        <line
+          x1="180"
+          y1="0"
+          x2="180"
+          y2="18"
+          stroke="#0B2545"
+          strokeWidth="5"
+        />
         <rect x="166" y="16" width="28" height="26" rx="5" fill="#0B2545" />
         <circle cx="180" cy="29" r="5" fill="#CBD5E1" />
         <path
@@ -730,10 +770,38 @@ function InstitutionalContainer3D({ pillarAngle, activeNum }) {
           strokeWidth="4"
           strokeLinecap="round"
         />
-        <line x1="180" y1="56" x2="36" y2="110" stroke="#475569" strokeWidth="2" />
-        <line x1="180" y1="56" x2="324" y2="110" stroke="#475569" strokeWidth="2" />
-        <line x1="180" y1="56" x2="112" y2="105" stroke="#94A3B8" strokeWidth="1.5" />
-        <line x1="180" y1="56" x2="248" y2="105" stroke="#94A3B8" strokeWidth="1.5" />
+        <line
+          x1="180"
+          y1="56"
+          x2="36"
+          y2="110"
+          stroke="#475569"
+          strokeWidth="2"
+        />
+        <line
+          x1="180"
+          y1="56"
+          x2="324"
+          y2="110"
+          stroke="#475569"
+          strokeWidth="2"
+        />
+        <line
+          x1="180"
+          y1="56"
+          x2="112"
+          y2="105"
+          stroke="#94A3B8"
+          strokeWidth="1.5"
+        />
+        <line
+          x1="180"
+          y1="56"
+          x2="248"
+          y2="105"
+          stroke="#94A3B8"
+          strokeWidth="1.5"
+        />
       </svg>
 
       {/* Static perspective host (prevents GPU preserve-3d flattening on PC) */}
@@ -1233,7 +1301,7 @@ export default function Home() {
                   transition={{ duration: 0.25 }}
                   className="rounded-xl border border-white/25 border-t-[4px] border-t-[#1D5FA7] bg-white/95 p-6 sm:p-7 text-[#051324] shadow-2xl backdrop-blur-md"
                 >
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#1D5FA7]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#1D5FA7]">
                     Mission Mandate
                   </p>
 
@@ -1272,7 +1340,7 @@ export default function Home() {
                         <p className="font-medium text-slate-500">
                           Mission Period
                         </p>
-                        <p className="mt-0.5 font-extrabold text-[#0B2545]">
+                        <p className="mt-0.5 font-bold text-[#0B2545]">
                           2026-27 to 2035-36
                         </p>
                       </div>
@@ -1280,7 +1348,7 @@ export default function Home() {
                         <p className="font-medium text-slate-500">
                           First Phase
                         </p>
-                        <p className="mt-0.5 font-extrabold text-[#0B2545]">
+                        <p className="mt-0.5 font-bold text-[#0B2545]">
                           Until 31 Mar 2031
                         </p>
                       </div>
@@ -1294,61 +1362,245 @@ export default function Home() {
           <div className="h-[3px] w-full bg-[#1D5FA7]" aria-hidden="true" />
         </section>
 
-        {/* =================================================================
-            ANNOUNCEMENT TICKER (Seamless Infinite Scroll)
-        ================================================================= */}
-        <div className="border-b border-slate-200 bg-[#F8FAFC]">
-          <div className="mp-ticker-wrap mx-auto flex max-w-[1380px] items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#0B2545] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.09em] text-white shadow-sm">
-              <span className="mp-live-dot relative inline-flex h-2 w-2 rounded-full bg-[#60A5FA]" />
-              <Megaphone className="h-3.5 w-3.5 text-[#93C5FD]" />
-              <span>Updates</span>
-            </div>
+       {/* =================================================================
+    ANNOUNCEMENT TICKER (Modern Editorial News-Wire · Inline CSS)
+================================================================= */}
+<div
+  style={{
+    width: "100%",
+    backgroundColor: "#FFFFFF",
+    borderBottom: "1px solid #CBD5E1",
+    boxShadow: "0 4px 14px -10px rgba(11, 37, 69, 0.18)",
+  }}
+>
+  <style>{`
+    @keyframes mpUpdatesInlineScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .mp-updates-inline-wrap:hover .mp-updates-inline-track {
+      animation-play-state: paused !important;
+    }
+    .mp-updates-ctrl-btn:hover {
+      background-color: #0B2545 !important;
+      border-color: #0B2545 !important;
+      color: #FFFFFF !important;
+    }
+  `}</style>
 
-            <div className="min-w-0 flex-1 overflow-hidden">
-              <div
-                className={`mp-ticker-track text-[13px] font-semibold text-[#1E293B] ${
-                  tickerPaused ? "is-paused" : ""
-                }`}
-              >
-                {[0, 1].map((copy) => (
-                  <div
-                    key={`tick-copy-${copy}`}
-                    className="flex shrink-0 items-center"
-                  >
-                    {TICKER_ITEMS.map((item, idx) => (
-                      <span
-                        key={`tick-${copy}-${idx}`}
-                        className="inline-flex items-center whitespace-nowrap pr-10"
-                      >
-                        <span>{item}</span>
-                        <span
-                          aria-hidden="true"
-                          className="ml-10 h-1.5 w-1.5 rounded-full bg-[#1D5FA7]"
-                        />
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+  <div
+    className="mp-updates-inline-wrap"
+    style={{
+      maxWidth: "1380px",
+      margin: "0 auto",
+      display: "flex",
+      flexDirection: "row",
+      flexWrap: "nowrap",
+      alignItems: "stretch",
+      minHeight: "44px",
+    }}
+  >
+    {/* Left: Angled Official Bulletin Tab + Parallel Royal Blue Edge */}
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        alignItems: "stretch",
+        flexShrink: 0,
+        zIndex: 2,
+      }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: "0 -6px 0 0",
+          backgroundColor: "#1D5FA7",
+          clipPath: "polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%)",
+        }}
+      />
+      <div
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "8px",
+          backgroundColor: "#0B2545",
+          color: "#FFFFFF",
+          padding: "0 26px 0 16px",
+          fontSize: "11.5px",
+          fontWeight: 800,
+          letterSpacing: "0.1em",
+          textTransform: "uppercase",
+          whiteSpace: "nowrap",
+          clipPath: "polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%)",
+        }}
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#93C5FD"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          style={{ flexShrink: 0 }}
+        >
+          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+          <path d="M10 6h8" />
+          <path d="M10 10h8" />
+          <path d="M10 14h4" />
+        </svg>
+        <span>Updates</span>
+      </div>
+    </div>
 
-            <button
-              type="button"
-              onClick={() => setTickerPaused((p) => !p)}
-              aria-label={
-                tickerPaused ? "Play announcements" : "Pause announcements"
-              }
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-[#0B2545] transition-colors hover:border-[#0B2545] hover:bg-[#0B2545] hover:text-white cursor-pointer"
-            >
-              {tickerPaused ? (
-                <Play className="h-3.5 w-3.5" />
-              ) : (
-                <Pause className="h-3.5 w-3.5" />
-              )}
-            </button>
+    {/* Center: Single-Line Smooth Scrolling Viewport */}
+    <div
+      style={{
+        flex: "1 1 0%",
+        minWidth: 0,
+        display: "flex",
+        alignItems: "center",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        paddingLeft: "6px",
+        maskImage:
+          "linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+      }}
+    >
+      <div
+        className="mp-updates-inline-track"
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          flexWrap: "nowrap",
+          alignItems: "center",
+          width: "max-content",
+          willChange: "transform",
+          fontSize: "13px",
+          lineHeight: "1.4",
+          animationName: "mpUpdatesInlineScroll",
+          animationDuration: "36s",
+          animationTimingFunction: "linear",
+          animationIterationCount: "infinite",
+          animationPlayState: tickerPaused ? "paused" : "running",
+        }}
+      >
+        {[0, 1].map((copy) => (
+          <div
+            key={`tick-copy-${copy}`}
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              flexWrap: "nowrap",
+              alignItems: "center",
+              flexShrink: 0,
+            }}
+          >
+            {TICKER_ITEMS.map((item, idx) => {
+              const colonIdx = item.indexOf(":");
+              const hasLabel = colonIdx > 0 && colonIdx < 28;
+              const prefix = hasLabel ? item.slice(0, colonIdx).trim() : null;
+              const body = hasLabel ? item.slice(colonIdx + 1).trim() : item;
+
+              return (
+                <span
+                  key={`tick-${copy}-${idx}`}
+                  style={{
+                    display: "inline-flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: "9px",
+                    whiteSpace: "nowrap",
+                    paddingRight: "34px",
+                  }}
+                >
+                  {prefix && (
+                    <span
+                      style={{
+                        display: "inline-block",
+                        borderRadius: "3px",
+                        border: "1px solid #BFDBFE",
+                        backgroundColor: "#EFF6FF",
+                        color: "#0B2545",
+                        padding: "2px 7px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        letterSpacing: "0.02em",
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {prefix}
+                    </span>
+                  )}
+                  <span style={{ fontWeight: 600, color: "#1E293B" }}>
+                    {body}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      display: "inline-block",
+                      marginLeft: "25px",
+                      width: "5px",
+                      height: "5px",
+                      backgroundColor: "#1D5FA7",
+                      transform: "rotate(45deg)",
+                      flexShrink: 0,
+                    }}
+                  />
+                </span>
+              );
+            })}
           </div>
-        </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Right: Bordered Pause / Play Control Slot */}
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        flexShrink: 0,
+        borderLeft: "1px solid #E2E8F0",
+        backgroundColor: "#F8FAFC",
+        padding: "0 12px",
+      }}
+    >
+      <button
+        type="button"
+        className="mp-updates-ctrl-btn"
+        onClick={() => setTickerPaused((p) => !p)}
+        aria-label={tickerPaused ? "Play announcements" : "Pause announcements"}
+        title={tickerPaused ? "Resume updates" : "Pause updates"}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "28px",
+          height: "28px",
+          borderRadius: "4px",
+          border: "1px solid #CBD5E1",
+          backgroundColor: tickerPaused ? "#0B2545" : "#FFFFFF",
+          color: tickerPaused ? "#FFFFFF" : "#0B2545",
+          cursor: "pointer",
+          transition: "background-color 0.18s, color 0.18s, border-color 0.18s",
+        }}
+      >
+        {tickerPaused ? (
+          <Play style={{ width: "12px", height: "12px" }} />
+        ) : (
+          <Pause style={{ width: "12px", height: "12px" }} />
+        )}
+      </button>
+    </div>
+  </div>
+</div>
 
         {/* =================================================================
             2. THE MISSION AT A GLANCE — Smooth 2.3s–2.6s KPI Cards
@@ -1401,7 +1653,7 @@ export default function Home() {
                         />
                       </p>
 
-                      <h3 className="mt-3 text-[15.5px] font-extrabold text-[#154378]">
+                      <h3 className="mt-3 text-[15.5px] font-bold text-[#154378]">
                         {stat.title}
                       </h3>
                       <p className="mt-1.5 text-[13.5px] font-medium leading-[1.58] text-[#334155]">
@@ -1429,7 +1681,7 @@ export default function Home() {
                         className="h-[2px] w-7 bg-[#0B2545]"
                         aria-hidden="true"
                       />
-                      <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-[#154378]">
+                      <p className="text-[14px] font-bold uppercase tracking-[0.16em] text-[#154378]">
                         About the Mission
                       </p>
                     </div>
@@ -1726,7 +1978,10 @@ export default function Home() {
               {/* Chief Minister */}
               <div className="js-stagger-item h-full">
                 <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_28px_-14px_rgba(11,37,69,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(11,37,69,0.24)]">
-                  <div className="h-1.5 w-full bg-[#0B2545]" aria-hidden="true" />
+                  <div
+                    className="h-1.5 w-full bg-[#0B2545]"
+                    aria-hidden="true"
+                  />
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-100 bg-gradient-to-br from-[#F8FAFC] to-[#EEF3F9]">
                     <div className="relative sm:col-span-5 aspect-[4/4.3] sm:aspect-auto sm:min-h-[260px] overflow-hidden bg-[#0B2545]">
@@ -1752,7 +2007,7 @@ export default function Home() {
 
                     <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
                       <div>
-                        <span className="inline-block rounded-md bg-[#0B2545]/10 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-[#0B2545]">
+                        <span className="inline-block rounded-md bg-[#0B2545]/10 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#0B2545]">
                           Message from the Chief Minister
                         </span>
 
@@ -1808,7 +2063,10 @@ export default function Home() {
               {/* Administration Foreword */}
               <div className="js-stagger-item h-full">
                 <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_28px_-14px_rgba(11,37,69,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(11,37,69,0.24)]">
-                  <div className="h-1.5 w-full bg-[#1D5FA7]" aria-hidden="true" />
+                  <div
+                    className="h-1.5 w-full bg-[#1D5FA7]"
+                    aria-hidden="true"
+                  />
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-100 bg-gradient-to-br from-[#F8FAFC] to-[#EEF3F9]">
                     <div className="relative sm:col-span-5 aspect-[4/4.3] sm:aspect-auto sm:min-h-[260px] overflow-hidden bg-[#154378]">
@@ -1834,7 +2092,7 @@ export default function Home() {
 
                     <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
                       <div>
-                        <span className="inline-block rounded-md bg-[#1D5FA7]/10 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-[#1D5FA7]">
+                        <span className="inline-block rounded-md bg-[#1D5FA7]/10 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#1D5FA7]">
                           Foreword · Administration
                         </span>
 
@@ -2050,7 +2308,9 @@ export default function Home() {
 
                         <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[12px] font-bold text-[#154378]">
                           <span>
-                            {isSelected ? "Active on preview" : "Preview pillar"}
+                            {isSelected
+                              ? "Active on preview"
+                              : "Preview pillar"}
                           </span>
                           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </div>
@@ -2517,7 +2777,7 @@ export default function Home() {
                       </p>
                     </div>
 
-                    <div className="mt-5 border-t border-slate-100 pt-3 text-[11.5px] font-extrabold text-[#154378]">
+                    <div className="mt-5 border-t border-slate-100 pt-3 text-[13px] font-bold text-[#154378]">
                       Mission Partner
                     </div>
                   </motion.div>

@@ -8,6 +8,7 @@ import District from "./pages/Districts";
 import MarketAccess from "./pages/MarketAccess";
 import Infrastructure from "./pages/Infrastructure";
 import Resource from "./pages/Resources";
+import Contact from "./pages/Contact";
 
 export default function App() {
   return (
@@ -20,20 +21,11 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<AboutMission />} />
             <Route path="/pillars" element={<Pillars />} />
-            {/* <Route path="/district" element={<District />} /> */}
+            <Route path="/district" element={<District />} />
             <Route path="/market-access" element={<MarketAccess />} />
             <Route path="/infrastructure" element={<Infrastructure />} />
-            <Route
-              path="/districts"
-              element={<Navigate to="/district" replace />}
-            />
-            <Route
-              path="/resources"
-              element={<Navigate to="/resource" replace />}
-            />
-
-            {/* Agle pages banne par yahan add karte jaana */}
-            {/* <Route path="/about" element={<AboutMission />} /> */}
+            <Route path="/resource" element={<Resource />} />
+            <Route path="/contact" element={<Contact />} />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

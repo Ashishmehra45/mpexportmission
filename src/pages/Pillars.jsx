@@ -48,6 +48,13 @@ const PILLARS_HERO_BG = "/hero-export.png";
 /* --------------------------------------------------------------------------
    PAGE 03 CONTENT DATA (Word-for-Word)
 -------------------------------------------------------------------------- */
+const HERO_METRICS = [
+  { target: 8, padZero: 2, label: "Strategic Pillars" },
+  { target: 17, padZero: 2, label: "Major Programmes" },
+  { target: 28, padZero: 2, label: "Objectives" },
+  { target: 59, padZero: 2, label: "Time-bound Actions" },
+];
+
 const STRATEGIC_PILLARS = [
   {
     num: "01",
@@ -281,15 +288,21 @@ const ACTION_PLAN_STATS = [
 ];
 
 /* --------------------------------------------------------------------------
-   HELPERS
+   HELPERS — Smooth ~2.1s–2.55s CountUp from 0 (Matches Other Updated Pages)
 -------------------------------------------------------------------------- */
-function useInViewOnce(threshold = 0.2) {
+function useInViewOnce(threshold = 0.1) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || inView) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -297,41 +310,75 @@ function useInViewOnce(threshold = 0.2) {
           io.disconnect();
         }
       },
-      { threshold },
+      { threshold, rootMargin: "0px 0px -20px 0px" },
     );
+
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
+  }, [threshold, inView]);
 
   return [ref, inView];
 }
 
-function CountUp({ target, active }) {
-  const [val, setVal] = useState(target);
+function CountUp({
+  target,
+  prefix = "",
+  suffix = "",
+  comma = false,
+  decimals = 0,
+  padZero = 0,
+  duration = 2300,
+  active = false,
+}) {
+  const [val, setVal] = useState(0);
+  const doneRef = useRef(false);
 
   useEffect(() => {
-    if (!active) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVal(target);
-      return;
-    }
+    if (!active || doneRef.current) return;
 
     let raf;
     const t0 = performance.now();
-    const duration = 1100;
 
     const tick = (now) => {
       const p = Math.min((now - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
+      // easeOutSine: steady visible counting across the full 2.1-2.55s duration
+      const eased = Math.sin((p * Math.PI) / 2);
+      const current = target * eased;
+
+      setVal(
+        decimals > 0 ? Number(current.toFixed(decimals)) : Math.round(current),
+      );
+
+      if (p < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setVal(target);
+        doneRef.current = true;
+      }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, target]);
+  }, [active, target, duration, decimals]);
 
-  return <>{val}</>;
+  let formatted;
+  if (decimals > 0) {
+    formatted = val.toFixed(decimals);
+  } else if (comma) {
+    formatted = Math.round(val).toLocaleString("en-IN");
+  } else if (padZero > 0) {
+    formatted = String(Math.round(val)).padStart(padZero, "0");
+  } else {
+    formatted = String(Math.round(val));
+  }
+
+  return (
+    <>
+      {prefix}
+      {formatted}
+      {suffix}
+    </>
+  );
 }
 
 function SectionHeading({ kicker, title, subtitle }) {
@@ -340,16 +387,16 @@ function SectionHeading({ kicker, title, subtitle }) {
       {kicker && (
         <div className="flex items-center gap-2.5">
           <span className="h-[2px] w-7 bg-[#0B2545]" aria-hidden="true" />
-          <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#154378]">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#154378]">
             {kicker}
           </p>
         </div>
       )}
-      <h2 className="font-serif-gov mt-2.5 text-[28px] sm:text-[36px] font-black leading-[1.15] text-[#051324]">
+      <h2 className="font-serif-gov mt-2.5 text-[28px] sm:text-[36px] font-bold leading-[1.16] text-[#051324]">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-3 text-[15px] font-medium leading-[1.68] text-[#1E293B]">
+        <p className="mt-3 text-[15px] font-normal leading-[1.7] text-[#334155]">
           {subtitle}
         </p>
       )}
@@ -366,11 +413,18 @@ export default function PillarsProgrammes() {
   const programmesRef = useRef(null);
 
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [heroReady, setHeroReady] = useState(false);
   const [activeGroup, setActiveGroup] = useState("all");
   const [selectedPillar, setSelectedPillar] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [actionRef, actionIn] = useInViewOnce(0.2);
+  const [actionRef, actionIn] = useInViewOnce(0.1);
+
+  // Trigger hero CountUp from 0 on mount
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setHeroReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // Smooth top scroll-progress bar
   const { scrollYProgress } = useScroll();
@@ -380,53 +434,77 @@ export default function PillarsProgrammes() {
     restDelta: 0.001,
   });
 
-  // GSAP + ScrollTrigger choreography
+  // GSAP + ScrollTrigger choreography (matched across all pages)
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
       // 1. Hero staggered entrance
       gsap.fromTo(
         ".js-p-hero",
-        { y: 20, opacity: 0 },
+        { y: 24, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.72,
+          duration: 0.78,
           stagger: 0.08,
           ease: "power3.out",
-          clearProps: "transform",
+          clearProps: "transform,opacity",
         },
       );
 
       // 2. Hero subtle scroll parallax
       if (heroBgRef.current) {
         gsap.to(heroBgRef.current, {
-          yPercent: 12,
+          yPercent: 14,
+          scale: 1.08,
           ease: "none",
           scrollTrigger: {
             trigger: ".js-p-hero-wrap",
             start: "top top",
             end: "bottom top",
-            scrub: 0.4,
+            scrub: 0.45,
           },
         });
       }
 
-      // 3. Scroll reveals
+      // 3. Section block reveals
       gsap.utils.toArray(".js-reveal").forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 20, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            ease: "power2.out",
-            clearProps: "transform",
+            duration: 0.68,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
+              start: "top 90%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      // 4. Staggered 8-pillar grid reveal
+      gsap.utils.toArray(".js-stagger-grid").forEach((grid) => {
+        const items = grid.querySelectorAll(".js-stagger-item");
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { y: 24, opacity: 0, scale: 0.98 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.065,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: grid,
               start: "top 88%",
               once: true,
             },
@@ -434,37 +512,37 @@ export default function PillarsProgrammes() {
         );
       });
 
-      // 4. Curved blue corridor route line drawing across the 8 Pillars
-      gsap.utils.toArray(".js-pillar-route").forEach((path) => {
-        const len = path.getTotalLength ? path.getTotalLength() : 1200;
-        gsap.set(path, { strokeDasharray: `${len}`, strokeDashoffset: len });
-        gsap.to(path, {
-          strokeDashoffset: 0,
-          duration: 1.35,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".js-pillars-wrap",
-            start: "top 82%",
-            once: true,
-          },
-        });
+      // 5. Sequential 3-stage Mission Action Plan progression
+      const planTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".js-action-plan-seq",
+          start: "top 82%",
+          once: true,
+        },
       });
 
-      // 5. Action plan connecting line draw
-      gsap.fromTo(
+      planTl.fromTo(
         ".js-plan-line",
         { scaleX: 0 },
-        {
-          scaleX: 1,
-          duration: 1.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".js-action-plan",
-            start: "top 80%",
-            once: true,
-          },
-        },
+        { scaleX: 1, duration: 1.45, ease: "power1.inOut" },
+        0,
       );
+
+      gsap.utils.toArray(".js-plan-seq-card").forEach((card, idx) => {
+        planTl.fromTo(
+          card,
+          { y: 22, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.58,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+          idx * 0.28,
+        );
+      });
     }, pageRef);
 
     return () => ctx.revert();
@@ -508,7 +586,7 @@ export default function PillarsProgrammes() {
   );
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div
         ref={pageRef}
         className="w-full overflow-x-clip bg-white text-[#0F172A]"
@@ -523,16 +601,17 @@ export default function PillarsProgrammes() {
         {/* =================================================================
             1. PAGE HERO — PAGE 03 · STRATEGIC FRAMEWORK
         ================================================================= */}
-        <div className="mp-tricolor-bar h-[3px] w-full" aria-hidden="true" />
         <section className="js-p-hero-wrap relative overflow-hidden bg-[#0B2545] text-white">
           {!heroImgFailed && (
             <div
               ref={heroBgRef}
-              className="absolute -inset-y-12 inset-x-0 pointer-events-none"
+              className="absolute -inset-y-14 inset-x-0 pointer-events-none"
             >
               <img
                 src={PILLARS_HERO_BG}
                 alt="Madhya Pradesh export corridors and container infrastructure"
+                fetchPriority="high"
+                decoding="sync"
                 onError={() => setHeroImgFailed(true)}
                 className="h-full w-full scale-[1.03] object-cover object-center opacity-35"
               />
@@ -552,25 +631,25 @@ export default function PillarsProgrammes() {
             aria-hidden="true"
           />
 
-          <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
             {/* Breadcrumb */}
             <nav
               aria-label="Breadcrumb"
-              className="js-p-hero flex flex-wrap items-center gap-2 text-[12px] font-semibold text-[#BFDBFE]"
+              className="js-p-hero flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#BFDBFE]"
             >
               <Link to="/" className="transition-colors hover:text-white">
                 Home
               </Link>
               <ChevronRight className="h-3.5 w-3.5 text-white/45" />
               <span className="text-white">Pillars &amp; Programmes</span>
-              <span className="ml-2 rounded border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#DBEAFE]">
+              <span className="ml-2 rounded border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#DBEAFE]">
                 Page 03 · Strategic Framework
               </span>
             </nav>
 
             <div className="mt-7 grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <h1 className="js-p-hero font-serif-gov text-[34px] sm:text-[46px] lg:text-[56px] font-black leading-[1.1] tracking-[-0.015em] text-white">
+                <h1 className="js-p-hero font-serif-gov text-[34px] sm:text-[46px] lg:text-[54px] font-bold leading-[1.12] tracking-[-0.015em] text-white">
                   Eight Pillars. One Mission.
                 </h1>
 
@@ -582,12 +661,12 @@ export default function PillarsProgrammes() {
                   <span className="h-[3px] w-10 bg-[#3B82C4]" />
                 </div>
 
-                <p className="js-p-hero mt-5 text-[18px] sm:text-[21px] font-bold leading-[1.38] text-[#F8FAFC]">
+                <p className="js-p-hero mt-5 text-[18px] sm:text-[21px] font-semibold leading-[1.38] text-[#F8FAFC]">
                   A Strategic Framework for Transforming Madhya Pradesh into a
                   Global Export Hub.
                 </p>
 
-                <p className="js-p-hero mt-4 max-w-[680px] text-[15px] font-medium leading-[1.74] text-slate-200">
+                <p className="js-p-hero mt-4 max-w-[680px] text-[15px] font-normal leading-[1.75] text-slate-200">
                   Mission Export from Madhya Pradesh is built on eight strategic
                   pillars supported by 17 major programmes. Together, they focus
                   on developing exporters, expanding international markets,
@@ -596,42 +675,32 @@ export default function PillarsProgrammes() {
                 </p>
               </div>
 
-              {/* Right Quick Architecture Summary */}
+              {/* Right Quick Architecture Summary (CountUp from 0) */}
               <div className="js-p-hero lg:col-span-4">
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/20 border-t-[4px] border-t-[#3B82C4] bg-white/10 p-5 backdrop-blur-md">
-                  <div className="rounded-lg bg-[#071B34]/60 p-3.5">
-                    <p className="font-serif-gov text-[28px] font-black leading-none text-white tabular-nums">
-                      08
-                    </p>
-                    <p className="mt-1.5 text-[12px] font-bold text-[#BFDBFE]">
-                      Strategic Pillars
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#071B34]/60 p-3.5">
-                    <p className="font-serif-gov text-[28px] font-black leading-none text-white tabular-nums">
-                      17
-                    </p>
-                    <p className="mt-1.5 text-[12px] font-bold text-[#BFDBFE]">
-                      Major Programmes
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#071B34]/60 p-3.5">
-                    <p className="font-serif-gov text-[28px] font-black leading-none text-white tabular-nums">
-                      28
-                    </p>
-                    <p className="mt-1.5 text-[12px] font-bold text-[#BFDBFE]">
-                      Objectives
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#071B34]/60 p-3.5">
-                    <p className="font-serif-gov text-[28px] font-black leading-none text-white tabular-nums">
-                      59
-                    </p>
-                    <p className="mt-1.5 text-[12px] font-bold text-[#BFDBFE]">
-                      Time-bound Actions
-                    </p>
-                  </div>
-                </div>
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.25 }}
+                  className="grid grid-cols-2 gap-3 rounded-xl border border-white/20 border-t-[4px] border-t-[#3B82C4] bg-white/10 p-5 backdrop-blur-md"
+                >
+                  {HERO_METRICS.map((m, idx) => (
+                    <div
+                      key={m.label}
+                      className="rounded-lg bg-[#071B34]/60 p-3.5"
+                    >
+                      <p className="font-serif-gov text-[28px] font-bold leading-none text-white tabular-nums">
+                        <CountUp
+                          target={m.target}
+                          padZero={m.padZero}
+                          duration={2100 + idx * 150}
+                          active={heroReady}
+                        />
+                      </p>
+                      <p className="mt-1.5 text-[12px] font-medium text-[#BFDBFE]">
+                        {m.label}
+                      </p>
+                    </div>
+                  ))}
+                </motion.div>
               </div>
             </div>
           </div>
@@ -640,9 +709,9 @@ export default function PillarsProgrammes() {
         </section>
 
         {/* =================================================================
-            2. THE EIGHT STRATEGIC PILLARS (Interactive + Animated Corridor Line)
+            2. THE EIGHT STRATEGIC PILLARS (Interactive, No 4-dot SVG)
         ================================================================= */}
-        <section className="js-pillars-wrap border-b border-slate-200/80 bg-white py-16 lg:py-24">
+        <section className="border-b border-slate-200/80 bg-white py-16 lg:py-24">
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="js-reveal flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
               <SectionHeading
@@ -655,7 +724,7 @@ export default function PillarsProgrammes() {
                 <button
                   type="button"
                   onClick={() => setSelectedPillar(null)}
-                  className="inline-flex w-fit items-center gap-1.5 rounded-md border border-[#1D5FA7] bg-[#EFF6FF] px-3.5 py-2 text-[12.5px] font-bold text-[#0B2545] transition-colors hover:bg-[#DBEAFE] cursor-pointer"
+                  className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-[#1D5FA7] bg-[#EFF6FF] px-3.5 py-2 text-[12.5px] font-semibold text-[#0B2545] transition-colors hover:bg-[#DBEAFE]"
                 >
                   <span>Showing Pillar {selectedPillar}</span>
                   <X className="h-3.5 w-3.5" />
@@ -663,29 +732,7 @@ export default function PillarsProgrammes() {
               )}
             </div>
 
-            {/* GSAP-drawn animated blue corridor line */}
-            <svg
-              viewBox="0 0 1200 44"
-              fill="none"
-              className="mt-8 mb-2 hidden h-11 w-full pointer-events-none lg:block"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M120 28 C 260 4, 340 40, 480 20 C 620 2, 720 38, 860 18 C 960 6, 1020 34, 1080 22"
-                stroke="#1D5FA7"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                className="js-pillar-route"
-                opacity="0.72"
-              />
-              <circle cx="120" cy="28" r="5" fill="#0B2545" />
-              <circle cx="450" cy="23" r="5" fill="#1D5FA7" />
-              <circle cx="760" cy="27" r="5" fill="#1D5FA7" />
-              <circle cx="1080" cy="22" r="5" fill="#0B2545" />
-            </svg>
-
-            <div className="mt-6 lg:mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="js-stagger-grid mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {STRATEGIC_PILLARS.map((pillar) => {
                 const Icon = pillar.icon;
                 const isActive = selectedPillar === pillar.num;
@@ -694,7 +741,7 @@ export default function PillarsProgrammes() {
                 ).length;
 
                 return (
-                  <div key={pillar.num} className="js-reveal h-full">
+                  <div key={pillar.num} className="js-stagger-item h-full">
                     <motion.button
                       type="button"
                       whileHover={{ y: -5 }}
@@ -702,13 +749,12 @@ export default function PillarsProgrammes() {
                       transition={{ duration: 0.2 }}
                       aria-pressed={isActive}
                       onClick={() => handlePillarClick(pillar.num)}
-                      className={`group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border p-6 text-left transition-all cursor-pointer ${
+                      className={`group relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-6 text-left transition-all ${
                         isActive
                           ? "border-[#1D5FA7] bg-[#0B2545] text-white shadow-lg"
                           : "border-slate-200 bg-[#F8FAFC] text-[#051324] hover:border-[#1D5FA7]/60 hover:bg-white hover:shadow-md"
                       }`}
                     >
-                      {/* Animated top accent rule */}
                       <span
                         className={`absolute inset-x-0 top-0 h-[3px] origin-left transition-all duration-300 ${
                           isActive
@@ -731,7 +777,7 @@ export default function PillarsProgrammes() {
                           </span>
 
                           <span
-                            className={`font-serif-gov text-[26px] font-black leading-none tabular-nums transition-colors ${
+                            className={`font-serif-gov text-[24px] font-bold leading-none tabular-nums transition-colors ${
                               isActive
                                 ? "text-[#93C5FD]"
                                 : "text-slate-300 group-hover:text-[#1D5FA7]"
@@ -742,7 +788,7 @@ export default function PillarsProgrammes() {
                         </div>
 
                         <h3
-                          className={`mt-5 text-[17px] font-extrabold leading-[1.3] ${
+                          className={`mt-5 text-[16.5px] font-semibold leading-[1.3] ${
                             isActive ? "text-white" : "text-[#051324]"
                           }`}
                         >
@@ -750,8 +796,8 @@ export default function PillarsProgrammes() {
                         </h3>
 
                         <p
-                          className={`mt-2 text-[13.5px] font-medium leading-[1.62] ${
-                            isActive ? "text-slate-200" : "text-[#334155]"
+                          className={`mt-2 text-[13.5px] font-normal leading-[1.64] ${
+                            isActive ? "text-slate-200" : "text-[#475569]"
                           }`}
                         >
                           {pillar.desc}
@@ -759,7 +805,7 @@ export default function PillarsProgrammes() {
                       </div>
 
                       <div
-                        className={`mt-5 flex items-center justify-between border-t pt-3 text-[12px] font-bold ${
+                        className={`mt-5 flex items-center justify-between border-t pt-3 text-[12px] font-medium ${
                           isActive
                             ? "border-white/15 text-[#BFDBFE]"
                             : "border-slate-200/80 text-[#154378]"
@@ -803,14 +849,14 @@ export default function PillarsProgrammes() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search programmes..."
                   aria-label="Search the 17 major programmes"
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-9 text-[13.5px] font-semibold text-[#051324] placeholder:font-medium placeholder:text-slate-400 focus:border-[#1D5FA7] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-9 text-[13.5px] font-medium text-[#051324] placeholder:font-normal placeholder:text-slate-400 focus:border-[#1D5FA7] focus:outline-none"
                 />
                 {searchTerm && (
                   <button
                     type="button"
                     onClick={() => setSearchTerm("")}
                     aria-label="Clear search"
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-[#0B2545] cursor-pointer"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-[#0B2545]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -837,10 +883,10 @@ export default function PillarsProgrammes() {
                         setActiveGroup(tab.id);
                         setSelectedPillar(null);
                       }}
-                      className={`relative rounded-md px-4 py-2 text-[13px] font-bold transition-colors cursor-pointer ${
+                      className={`relative cursor-pointer rounded-md px-4 py-2 text-[13px] transition-colors ${
                         isActive
-                          ? "text-white"
-                          : "text-[#1E293B] hover:text-[#0B2545]"
+                          ? "font-semibold text-white"
+                          : "font-medium text-[#1E293B] hover:text-[#0B2545]"
                       }`}
                     >
                       {isActive && (
@@ -860,10 +906,9 @@ export default function PillarsProgrammes() {
                 })}
               </div>
 
-              {/* Active Pillar Filter Indicator */}
               {activePillarObj && (
-                <div className="inline-flex items-center gap-2 rounded-lg border border-[#1D5FA7]/40 bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#0B2545]">
-                  <span className="text-[#1D5FA7]">
+                <div className="inline-flex items-center gap-2 rounded-lg border border-[#1D5FA7]/40 bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#0B2545]">
+                  <span className="font-semibold text-[#1D5FA7]">
                     Pillar {activePillarObj.num}:
                   </span>
                   <span>{activePillarObj.title}</span>
@@ -871,7 +916,7 @@ export default function PillarsProgrammes() {
                     type="button"
                     onClick={() => setSelectedPillar(null)}
                     aria-label="Clear pillar filter"
-                    className="ml-1 rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-[#0B2545] cursor-pointer"
+                    className="ml-1 cursor-pointer rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-[#0B2545]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -889,7 +934,7 @@ export default function PillarsProgrammes() {
                   exit={{ opacity: 0 }}
                   className="mt-10 rounded-xl border border-slate-200 bg-white p-10 text-center"
                 >
-                  <p className="text-[16px] font-bold text-[#051324]">
+                  <p className="text-[16px] font-semibold text-[#051324]">
                     No matching programmes found.
                   </p>
                   <button
@@ -899,7 +944,7 @@ export default function PillarsProgrammes() {
                       setSelectedPillar(null);
                       setActiveGroup("all");
                     }}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#0B2545] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#154378] cursor-pointer"
+                    className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#0B2545] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#154378]"
                   >
                     Reset Filters
                   </button>
@@ -917,10 +962,10 @@ export default function PillarsProgrammes() {
                   {groupAList.length > 0 && (
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0B2545] pb-3">
-                        <h3 className="font-serif-gov text-[20px] sm:text-[22px] font-black text-[#051324]">
+                        <h3 className="font-serif-gov text-[20px] sm:text-[22px] font-bold text-[#051324]">
                           A. Exporter Development &amp; Industrial Growth
                         </h3>
-                        <span className="rounded bg-[#0B2545] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-white tabular-nums">
+                        <span className="rounded bg-[#0B2545] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.06em] text-white tabular-nums">
                           Programmes 01–09
                         </span>
                       </div>
@@ -934,8 +979,8 @@ export default function PillarsProgrammes() {
                               initial={{ opacity: 0, y: 14 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{
-                                duration: 0.35,
-                                delay: idx * 0.04,
+                                duration: 0.36,
+                                delay: idx * 0.045,
                                 ease: [0.22, 1, 0.36, 1],
                               }}
                               whileHover={{ y: -4 }}
@@ -944,22 +989,22 @@ export default function PillarsProgrammes() {
                               <div>
                                 <div className="flex items-center justify-between gap-3">
                                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-[#F4F7FB] text-[#0B2545] transition-colors group-hover:border-[#0B2545] group-hover:bg-[#0B2545] group-hover:text-white">
-                                    <Icon className="h-4.5 w-4.5" />
+                                    <Icon className="h-[18px] w-[18px]" />
                                   </span>
-                                  <span className="font-serif-gov text-[20px] font-black text-slate-300 tabular-nums transition-colors group-hover:text-[#1D5FA7]">
+                                  <span className="font-serif-gov text-[20px] font-bold text-slate-300 tabular-nums transition-colors group-hover:text-[#1D5FA7]">
                                     {prog.num}
                                   </span>
                                 </div>
 
-                                <h4 className="mt-4 text-[16.5px] font-extrabold leading-[1.35] text-[#051324] group-hover:text-[#154378]">
+                                <h4 className="mt-4 text-[16px] font-semibold leading-[1.35] text-[#051324] group-hover:text-[#154378]">
                                   {prog.num}. {prog.title}
                                 </h4>
-                                <p className="mt-2 text-[13.5px] font-medium leading-[1.65] text-[#334155]">
+                                <p className="mt-2 text-[13.5px] font-normal leading-[1.65] text-[#475569]">
                                   {prog.desc}
                                 </p>
                               </div>
 
-                              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-[11.5px] font-bold text-[#154378]">
+                              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-[12px] font-medium text-[#154378]">
                                 <span>Pillar {prog.pillar}</span>
                                 <CheckCircle2 className="h-3.5 w-3.5 text-[#1D5FA7]" />
                               </div>
@@ -974,10 +1019,10 @@ export default function PillarsProgrammes() {
                   {groupBList.length > 0 && (
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1D5FA7] pb-3">
-                        <h3 className="font-serif-gov text-[20px] sm:text-[22px] font-black text-[#051324]">
+                        <h3 className="font-serif-gov text-[20px] sm:text-[22px] font-bold text-[#051324]">
                           B. Finance, Value Addition &amp; Market Expansion
                         </h3>
-                        <span className="rounded bg-[#154378] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-white tabular-nums">
+                        <span className="rounded bg-[#154378] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.06em] text-white tabular-nums">
                           Programmes 10–17
                         </span>
                       </div>
@@ -991,8 +1036,8 @@ export default function PillarsProgrammes() {
                               initial={{ opacity: 0, y: 14 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{
-                                duration: 0.35,
-                                delay: idx * 0.04,
+                                duration: 0.36,
+                                delay: idx * 0.045,
                                 ease: [0.22, 1, 0.36, 1],
                               }}
                               whileHover={{ y: -4 }}
@@ -1001,22 +1046,22 @@ export default function PillarsProgrammes() {
                               <div>
                                 <div className="flex items-center justify-between gap-3">
                                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-[#F4F7FB] text-[#154378] transition-colors group-hover:border-[#154378] group-hover:bg-[#154378] group-hover:text-white">
-                                    <Icon className="h-4.5 w-4.5" />
+                                    <Icon className="h-[18px] w-[18px]" />
                                   </span>
-                                  <span className="font-serif-gov text-[20px] font-black text-slate-300 tabular-nums transition-colors group-hover:text-[#0B2545]">
+                                  <span className="font-serif-gov text-[20px] font-bold text-slate-300 tabular-nums transition-colors group-hover:text-[#0B2545]">
                                     {prog.num}
                                   </span>
                                 </div>
 
-                                <h4 className="mt-4 text-[16.5px] font-extrabold leading-[1.35] text-[#051324] group-hover:text-[#154378]">
+                                <h4 className="mt-4 text-[16px] font-semibold leading-[1.35] text-[#051324] group-hover:text-[#154378]">
                                   {prog.num}. {prog.title}
                                 </h4>
-                                <p className="mt-2 text-[13.5px] font-medium leading-[1.65] text-[#334155]">
+                                <p className="mt-2 text-[13.5px] font-normal leading-[1.65] text-[#475569]">
                                   {prog.desc}
                                 </p>
                               </div>
 
-                              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-[11.5px] font-bold text-[#154378]">
+                              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-[12px] font-medium text-[#154378]">
                                 <span>Pillar {prog.pillar}</span>
                                 <CheckCircle2 className="h-3.5 w-3.5 text-[#1D5FA7]" />
                               </div>
@@ -1033,11 +1078,11 @@ export default function PillarsProgrammes() {
         </section>
 
         {/* =================================================================
-            4. MISSION ACTION PLAN — Animated 3-Stage Implementation Flow
+            4. MISSION ACTION PLAN — Sequential 3-Stage Flow + 2.1s–2.5s CountUp
         ================================================================= */}
         <section
           ref={actionRef}
-          className="js-action-plan border-b border-slate-200/80 bg-white py-16 lg:py-24"
+          className="border-b border-slate-200/80 bg-white py-16 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="js-reveal flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -1047,40 +1092,47 @@ export default function PillarsProgrammes() {
                 subtitle="The first phase of the Mission runs until 31 March 2031. Its Action Plan provides a structured implementation framework."
               />
 
-              <span className="inline-flex w-fit items-center gap-2 rounded-md border border-slate-200 bg-[#F4F7FB] px-4 py-2 text-[12.5px] font-bold text-[#0B2545]">
+              <span className="inline-flex w-fit items-center gap-2 rounded-md border border-slate-200 bg-[#F4F7FB] px-4 py-2 text-[12.5px] font-medium text-[#0B2545]">
                 <Calendar className="h-4 w-4 text-[#1D5FA7]" />
-                First Phase: Until 31 March 2031
+                <span>First Phase: Until 31 March 2031</span>
               </span>
             </div>
 
             {/* Connected 3-Stage Metric Progression */}
-            <div className="relative mt-12">
-              {/* Desktop horizontal connector line drawn via GSAP */}
+            <div className="js-action-plan-seq relative mt-12">
               <div
                 className="js-plan-line hidden lg:block absolute top-[52px] left-[16%] right-[16%] h-[3px] origin-left bg-gradient-to-r from-[#0B2545] via-[#1D5FA7] to-[#0B2545]"
+                style={{ transform: "scaleX(0)" }}
                 aria-hidden="true"
               />
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
                 {ACTION_PLAN_STATS.map((item, idx) => (
-                  <div key={item.label} className="js-reveal relative z-10">
+                  <div
+                    key={item.label}
+                    className="js-plan-seq-card relative z-10 h-full"
+                  >
                     <motion.div
                       whileHover={{ y: -4 }}
                       transition={{ duration: 0.22 }}
-                      className="flex flex-col items-center rounded-2xl border border-slate-200 bg-[#F8FAFC] p-8 text-center shadow-sm transition-colors hover:border-[#1D5FA7]/60 hover:bg-white"
+                      className="flex h-full flex-col items-center rounded-2xl border border-slate-200 bg-[#F8FAFC] p-8 text-center shadow-sm transition-colors hover:border-[#1D5FA7]/60 hover:bg-white"
                     >
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#1D5FA7] bg-white text-[12px] font-extrabold text-[#0B2545] shadow-sm">
+                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#1D5FA7] bg-white text-[12px] font-semibold text-[#0B2545] shadow-sm tabular-nums">
                         0{idx + 1}
                       </span>
 
-                      <p className="font-serif-gov mt-5 text-[46px] sm:text-[54px] font-black leading-none text-[#051324] tabular-nums">
-                        <CountUp target={item.target} active={actionIn} />
+                      <p className="font-serif-gov mt-5 text-[46px] sm:text-[52px] font-bold leading-none text-[#051324] tabular-nums">
+                        <CountUp
+                          target={item.target}
+                          duration={2100 + idx * 200}
+                          active={actionIn}
+                        />
                       </p>
 
-                      <h3 className="mt-3 text-[18px] font-extrabold text-[#154378]">
+                      <h3 className="mt-3 text-[17.5px] font-semibold text-[#154378]">
                         {item.label}
                       </h3>
-                      <p className="mt-1.5 text-[13.5px] font-medium text-[#334155]">
+                      <p className="mt-1.5 text-[13.5px] font-normal text-[#475569]">
                         {item.note}
                       </p>
                     </motion.div>
@@ -1093,7 +1145,7 @@ export default function PillarsProgrammes() {
             <div className="js-reveal mt-10 flex flex-col items-start justify-between gap-4 rounded-xl border border-slate-200 border-l-[4px] border-l-[#0B2545] bg-[#F4F7FB] px-6 py-5 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3.5">
                 <FileText className="mt-0.5 h-5 w-5 shrink-0 text-[#1D5FA7]" />
-                <p className="text-[14.5px] font-semibold leading-[1.65] text-[#051324]">
+                <p className="text-[14.5px] font-medium leading-[1.68] text-[#0F172A]">
                   Each action identifies the responsible government office and
                   its implementation timeline. The Action Plan will be updated
                   annually.
@@ -1101,8 +1153,8 @@ export default function PillarsProgrammes() {
               </div>
 
               <Link
-                to="/resources"
-                className="inline-flex shrink-0 items-center gap-1.5 text-[13.5px] font-extrabold text-[#154378] transition-colors hover:text-[#0B2545]"
+                to="/resource"
+                className="inline-flex shrink-0 items-center gap-1.5 text-[13.5px] font-semibold text-[#154378] transition-colors hover:text-[#0B2545]"
               >
                 <span>Action Plan Document</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1116,16 +1168,16 @@ export default function PillarsProgrammes() {
         ================================================================= */}
         <section className="bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
-            <div className="js-reveal overflow-hidden rounded-2xl border border-[#0B2545] border-t-[4px] border-t-[#3B82C4] bg-[#0B2545] p-8 sm:p-12 text-white shadow-xl">
+            <div className="js-reveal overflow-hidden rounded-2xl border border-[#0B2545] border-t-[4px] border-t-[#3B82C4] bg-[#0B2545] p-8 text-white shadow-xl sm:p-12">
               <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-7">
-                  <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-[#93C5FD]">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#93C5FD]">
                     Take the Next Step
                   </p>
-                  <h2 className="font-serif-gov mt-2.5 text-[28px] sm:text-[36px] font-black leading-[1.18] text-white">
+                  <h2 className="font-serif-gov mt-2.5 text-[28px] sm:text-[36px] font-bold leading-[1.18] text-white">
                     Together, Let&apos;s Take Madhya Pradesh to Global Markets.
                   </h2>
-                  <p className="mt-4 max-w-[600px] text-[15.5px] font-medium leading-[1.72] text-slate-200">
+                  <p className="mt-4 max-w-[600px] text-[15.5px] font-normal leading-[1.72] text-slate-200">
                     Explore the opportunities, programmes and support available
                     under Mission Export from Madhya Pradesh.
                   </p>
@@ -1134,8 +1186,8 @@ export default function PillarsProgrammes() {
                 <div className="flex flex-wrap items-center gap-3.5 lg:col-span-5 lg:justify-end">
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Link
-                      to="/districts"
-                      className="group inline-flex items-center gap-2 rounded-md bg-white px-6 py-3.5 text-[14px] font-extrabold text-[#0B2545] shadow-md transition-colors hover:bg-[#EFF6FF]"
+                      to="/district"
+                      className="group inline-flex items-center gap-2 rounded-md bg-white px-6 py-3.5 text-[14px] font-semibold text-[#0B2545] shadow-md transition-colors hover:bg-[#EFF6FF]"
                     >
                       <span>Explore Export Opportunities</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -1144,8 +1196,8 @@ export default function PillarsProgrammes() {
 
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Link
-                      to="/resources"
-                      className="group inline-flex items-center gap-2 rounded-md border border-white/50 bg-[#154378]/70 px-6 py-3.5 text-[14px] font-bold text-white transition-colors hover:border-white hover:bg-[#1D5FA7]"
+                      to="/resource"
+                      className="group inline-flex items-center gap-2 rounded-md border border-white/50 bg-[#154378]/70 px-6 py-3.5 text-[14px] font-medium text-white transition-colors hover:border-white hover:bg-[#1D5FA7]"
                     >
                       <span>View Mission Action Plan</span>
                       <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

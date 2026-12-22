@@ -37,7 +37,7 @@ gsap.registerPlugin(ScrollTrigger);
 -------------------------------------------------------------------------- */
 const ABOUT_HERO_BG = "/hero-export.png";
 const ABOUT_SIDE_PHOTO =
-  "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1400&q=85";
+  "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80";
 
 /* --------------------------------------------------------------------------
    PAGE 02 CONTENT DATA
@@ -76,28 +76,37 @@ const MISSION_TARGETS = [
 const EXPORT_ROADMAP = [
   {
     year: "2025-26 (Baseline)",
-    target: "₹68,837 crore",
+    target: 68837,
+    prefix: "₹",
+    suffix: " crore",
+    comma: true,
     phase: "Baseline",
     pct: "9.8%",
     color: "#64748B",
   },
   {
     year: "2027-28",
-    target: "₹1 lakh crore",
+    target: 1,
+    prefix: "₹",
+    suffix: " lakh crore",
     phase: "Phase 1 Milestone",
     pct: "14.3%",
     color: "#3B82C4",
   },
   {
     year: "2030-31",
-    target: "₹2 lakh crore",
+    target: 2,
+    prefix: "₹",
+    suffix: " lakh crore",
     phase: "End of Phase 1",
     pct: "28.6%",
     color: "#1D5FA7",
   },
   {
     year: "2035-36",
-    target: "₹7 lakh crore",
+    target: 7,
+    prefix: "₹",
+    suffix: " lakh crore",
     phase: "Ten-Year Mission Goal",
     pct: "100%",
     color: "#0B2545",
@@ -145,10 +154,10 @@ const WHY_IT_MATTERS = [
 ];
 
 const IMPLEMENTATION_STATS = [
-  { count: "08", label: "Strategic Pillars" },
-  { count: "17", label: "Main Programmes" },
-  { count: "28", label: "Phase-1 Objectives" },
-  { count: "59", label: "Time-bound Actions" },
+  { count: 8, padZero: 2, label: "Strategic Pillars" },
+  { count: 17, padZero: 2, label: "Main Programmes" },
+  { count: 28, padZero: 2, label: "Phase-1 Objectives" },
+  { count: 59, padZero: 2, label: "Time-bound Actions" },
 ];
 
 const IMPLEMENTATION_HIGHLIGHTS = [
@@ -185,15 +194,21 @@ const IMPLEMENTATION_HIGHLIGHTS = [
 ];
 
 /* --------------------------------------------------------------------------
-   HELPERS
+   HELPERS — Smooth ~2.4s CountUp from 0 (Matches Home.jsx)
 -------------------------------------------------------------------------- */
-function useInViewOnce(threshold = 0.2) {
+function useInViewOnce(threshold = 0.1) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || inView) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -201,44 +216,72 @@ function useInViewOnce(threshold = 0.2) {
           io.disconnect();
         }
       },
-      { threshold },
+      { threshold, rootMargin: "0px 0px -20px 0px" },
     );
+
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
+  }, [threshold, inView]);
 
   return [ref, inView];
 }
 
-function CountUp({ target, prefix = "", suffix = "", comma, active }) {
-  const [val, setVal] = useState(target);
+function CountUp({
+  target,
+  prefix = "",
+  suffix = "",
+  comma = false,
+  decimals = 0,
+  padZero = 0,
+  duration = 2400,
+  active = false,
+}) {
+  const [val, setVal] = useState(0);
+  const doneRef = useRef(false);
 
   useEffect(() => {
-    if (!active) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVal(target);
-      return;
-    }
+    if (!active || doneRef.current) return;
 
     let raf;
     const t0 = performance.now();
-    const duration = 1150;
 
     const tick = (now) => {
       const p = Math.min((now - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
+      // easeOutSine: steady visible counting across the full 2.2-2.6s duration
+      const eased = Math.sin((p * Math.PI) / 2);
+      const current = target * eased;
+
+      setVal(
+        decimals > 0 ? Number(current.toFixed(decimals)) : Math.round(current),
+      );
+
+      if (p < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setVal(target);
+        doneRef.current = true;
+      }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, target]);
+  }, [active, target, duration, decimals]);
+
+  let formatted;
+  if (decimals > 0) {
+    formatted = val.toFixed(decimals);
+  } else if (comma) {
+    formatted = Math.round(val).toLocaleString("en-IN");
+  } else if (padZero > 0) {
+    formatted = String(Math.round(val)).padStart(padZero, "0");
+  } else {
+    formatted = String(Math.round(val));
+  }
 
   return (
     <>
       {prefix}
-      {comma ? val.toLocaleString("en-IN") : val}
+      {formatted}
       {suffix}
     </>
   );
@@ -276,8 +319,17 @@ export default function AboutMission() {
 
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [sideImgFailed, setSideImgFailed] = useState(false);
+  const [heroReady, setHeroReady] = useState(false);
 
-  const [targetsRef, targetsIn] = useInViewOnce(0.2);
+  const [targetsRef, targetsIn] = useInViewOnce(0.1);
+  const [roadmapRef, roadmapIn] = useInViewOnce(0.1);
+  const [implRef, implIn] = useInViewOnce(0.1);
+
+  // Trigger hero figures counting from 0 on mount
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setHeroReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // Smooth top scroll-progress indicator
   const { scrollYProgress } = useScroll();
@@ -287,50 +339,77 @@ export default function AboutMission() {
     restDelta: 0.001,
   });
 
-  // GSAP + ScrollTrigger animations (non-conflicting with Framer Motion)
+  // GSAP + ScrollTrigger choreography (matched with Home.jsx)
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
+      // 1. Hero staggered entrance
       gsap.fromTo(
         ".js-about-hero",
-        { y: 20, opacity: 0 },
+        { y: 24, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.72,
+          duration: 0.78,
           stagger: 0.08,
           ease: "power3.out",
-          clearProps: "transform",
+          clearProps: "transform,opacity",
         },
       );
 
+      // 2. Hero background parallax
       if (heroBgRef.current) {
         gsap.to(heroBgRef.current, {
-          yPercent: 12,
+          yPercent: 14,
+          scale: 1.08,
           ease: "none",
           scrollTrigger: {
             trigger: ".js-about-hero-wrap",
             start: "top top",
             end: "bottom top",
-            scrub: 0.4,
+            scrub: 0.45,
           },
         });
       }
 
+      // 3. Section block reveals
       gsap.utils.toArray(".js-reveal").forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 20, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            ease: "power2.out",
-            clearProps: "transform",
+            duration: 0.68,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
+              start: "top 90%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      // 4. Staggered card grids
+      gsap.utils.toArray(".js-stagger-grid").forEach((grid) => {
+        const items = grid.querySelectorAll(".js-stagger-item");
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { y: 24, opacity: 0, scale: 0.98 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.07,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: grid,
               start: "top 88%",
               once: true,
             },
@@ -338,18 +417,61 @@ export default function AboutMission() {
         );
       });
 
-      gsap.utils.toArray(".js-roadmap-bar").forEach((bar) => {
+      // 5. Image curtain reveal
+      gsap.fromTo(
+        ".js-curtain-img",
+        { clipPath: "inset(8% 0% 0% 0%)", scale: 1.05 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          scale: 1,
+          duration: 0.95,
+          ease: "power3.out",
+          clearProps: "clipPath",
+          scrollTrigger: {
+            trigger: ".js-curtain-img",
+            start: "top 88%",
+            once: true,
+          },
+        },
+      );
+
+      // 6. Ledger rows slide-in (independent per list)
+      gsap.utils.toArray(".js-ledger-list").forEach((list) => {
+        const rows = list.querySelectorAll(".js-ledger-row");
+        if (!rows.length) return;
+        gsap.fromTo(
+          rows,
+          { x: -16, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: list,
+              start: "top 88%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      // 7. Smooth 2.0s roadmap bars synchronized with CountUp
+      gsap.utils.toArray(".js-roadmap-bar").forEach((bar, idx) => {
         const w = bar.getAttribute("data-width") || "0%";
         gsap.fromTo(
           bar,
           { width: "0%" },
           {
             width: w,
-            duration: 1.0,
-            ease: "power3.out",
+            duration: 2.0,
+            delay: idx * 0.12,
+            ease: "power2.out",
             scrollTrigger: {
               trigger: ".js-roadmap-section",
-              start: "top 80%",
+              start: "top 84%",
               once: true,
             },
           },
@@ -361,7 +483,7 @@ export default function AboutMission() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div
         ref={pageRef}
         className="w-full overflow-x-clip bg-white text-[#0F172A]"
@@ -376,16 +498,17 @@ export default function AboutMission() {
         {/* =================================================================
             1. PAGE HERO — Page 02 · About Us
         ================================================================= */}
-        <div className="mp-tricolor-bar h-[3px] w-full" aria-hidden="true" />
         <section className="js-about-hero-wrap relative overflow-hidden bg-[#0B2545] text-white">
           {!heroImgFailed && (
             <div
               ref={heroBgRef}
-              className="absolute -inset-y-12 inset-x-0 pointer-events-none"
+              className="absolute -inset-y-14 inset-x-0 pointer-events-none"
             >
               <img
                 src={ABOUT_HERO_BG}
                 alt="Madhya Pradesh export and logistics infrastructure"
+                fetchPriority="high"
+                decoding="sync"
                 onError={() => setHeroImgFailed(true)}
                 className="h-full w-full scale-[1.03] object-cover object-center opacity-35"
               />
@@ -405,7 +528,7 @@ export default function AboutMission() {
             aria-hidden="true"
           />
 
-          <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-14 sm:px-6 sm:py-18 lg:px-8 lg:py-22">
+          <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
             {/* Breadcrumb & Page Identifier */}
             <nav
               aria-label="Breadcrumb"
@@ -455,9 +578,13 @@ export default function AboutMission() {
                 </div>
               </div>
 
-              {/* Right Quick Mandate Strip */}
+              {/* Right Quick Mandate Strip (10X & 55 count up from 0) */}
               <div className="js-about-hero lg:col-span-4">
-                <div className="rounded-xl border border-white/20 border-t-[4px] border-t-[#3B82C4] bg-white/10 p-6 backdrop-blur-md">
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.25 }}
+                  className="rounded-xl border border-white/20 border-t-[4px] border-t-[#3B82C4] bg-white/10 p-6 backdrop-blur-md"
+                >
                   <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#BFDBFE]">
                     Mission Horizon
                   </p>
@@ -473,16 +600,28 @@ export default function AboutMission() {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span>Growth Ambition</span>
-                      <span className="font-bold text-white">
-                        10X Goods Exports
+                      <span className="font-bold text-white tabular-nums">
+                        <CountUp
+                          target={10}
+                          suffix="X Goods Exports"
+                          duration={2200}
+                          active={heroReady}
+                        />
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span>Geographic Coverage</span>
-                      <span className="font-bold text-white">55 Districts</span>
+                      <span className="font-bold text-white tabular-nums">
+                        <CountUp
+                          target={55}
+                          suffix=" Districts"
+                          duration={2400}
+                          active={heroReady}
+                        />
+                      </span>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </div>
             </div>
           </div>
@@ -491,7 +630,7 @@ export default function AboutMission() {
         </section>
 
         {/* =================================================================
-            2. ABOUT THE MISSION — Left Content | Right Aligned Image
+            2. ABOUT THE MISSION — Left Content | Right Curtain-Reveal Image
         ================================================================= */}
         <section className="border-b border-slate-200/80 bg-white">
           <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
@@ -554,16 +693,17 @@ export default function AboutMission() {
                 </div>
               </div>
 
-              {/* Right Equal-Height Image */}
-              <figure className="js-reveal group flex h-full flex-col lg:col-span-6">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0B2545] shadow-sm lg:aspect-auto lg:flex-1 lg:min-h-[380px]">
+              {/* Right Equal-Height Image with Curtain Reveal */}
+              <figure className="group flex h-full flex-col lg:col-span-6">
+                <div className="js-curtain-img relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0B2545] shadow-md lg:aspect-auto lg:flex-1 lg:min-h-[380px]">
                   {!sideImgFailed ? (
                     <img
                       src={ABOUT_SIDE_PHOTO}
                       alt="Export logistics containers and industrial infrastructure"
                       loading="lazy"
+                      decoding="async"
                       onError={() => setSideImgFailed(true)}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] lg:absolute lg:inset-0"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] lg:absolute lg:inset-0"
                     />
                   ) : (
                     <div className="flex h-full w-full items-end bg-gradient-to-br from-[#0B2545] to-[#1D5FA7] p-6">
@@ -590,7 +730,7 @@ export default function AboutMission() {
         {/* =================================================================
             3. VISION & MISSION — Authoritative Executive Two-Column Spread
         ================================================================= */}
-        <section className="border-b border-slate-200/80 bg-[#F4F7FB] py-16 lg:py-22">
+        <section className="border-b border-slate-200/80 bg-[#F4F7FB] py-16 lg:py-24">
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="js-reveal">
               <SectionHeading
@@ -599,11 +739,11 @@ export default function AboutMission() {
               />
             </div>
 
-            <div className="mt-9 grid grid-cols-1 gap-7 lg:grid-cols-2">
+            <div className="js-stagger-grid mt-9 grid grid-cols-1 gap-7 lg:grid-cols-2">
               {/* Our Vision */}
-              <div className="js-reveal h-full">
+              <div className="js-stagger-item h-full">
                 <motion.div
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -5 }}
                   transition={{ duration: 0.22 }}
                   className="flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 border-t-[4px] border-t-[#0B2545] bg-white p-7 sm:p-9 shadow-[0_4px_24px_-14px_rgba(11,37,69,0.14)]"
                 >
@@ -634,15 +774,15 @@ export default function AboutMission() {
               </div>
 
               {/* Our Mission */}
-              <div className="js-reveal h-full">
+              <div className="js-stagger-item h-full">
                 <motion.div
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -5 }}
                   transition={{ duration: 0.22 }}
                   className="flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[#0B2545] border-t-[4px] border-t-[#3B82C4] bg-[#0B2545] p-7 sm:p-9 text-white shadow-[0_6px_28px_-14px_rgba(11,37,69,0.3)]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-[#154378] text-[#DBEAFE] border border-white/15">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#154378] text-[#DBEAFE]">
                         <Target className="h-5 w-5" />
                       </span>
                       <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#93C5FD]">
@@ -671,11 +811,11 @@ export default function AboutMission() {
         </section>
 
         {/* =================================================================
-            4. MISSION TARGETS — Our Goals for 2035-36
+            4. MISSION TARGETS — Smooth 2.2s–2.7s CountUp Cards
         ================================================================= */}
         <section
           ref={targetsRef}
-          className="border-b border-slate-200/80 bg-white py-16 lg:py-22"
+          className="border-b border-slate-200/80 bg-white py-16 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="js-reveal">
@@ -686,16 +826,16 @@ export default function AboutMission() {
               />
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {MISSION_TARGETS.map((item) => (
-                <div key={item.title} className="js-reveal h-full">
+            <div className="js-stagger-grid mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {MISSION_TARGETS.map((item, i) => (
+                <div key={item.title} className="js-stagger-item h-full">
                   <motion.div
-                    whileHover={{ y: -4 }}
+                    whileHover={{ y: -5 }}
                     transition={{ duration: 0.22 }}
                     className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 transition-colors hover:border-[#1D5FA7]/60 hover:bg-white hover:shadow-md"
                   >
                     <span
-                      className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-[0.3] bg-[#0B2545] transition-all duration-300 group-hover:scale-x-100 group-hover:bg-[#1D5FA7]"
+                      className="absolute inset-x-0 top-0 h-[3.5px] origin-left scale-x-[0.28] bg-[#0B2545] transition-all duration-300 group-hover:scale-x-100 group-hover:bg-[#1D5FA7]"
                       aria-hidden="true"
                     />
                     <div>
@@ -708,6 +848,7 @@ export default function AboutMission() {
                           prefix={item.prefix}
                           suffix={item.suffix}
                           comma={item.comma}
+                          duration={2200 + i * 160}
                           active={targetsIn}
                         />
                       </p>
@@ -726,9 +867,12 @@ export default function AboutMission() {
         </section>
 
         {/* =================================================================
-            5. EXPORT GROWTH ROADMAP — A Decade of Export Transformation
+            5. EXPORT GROWTH ROADMAP — Animated Figures + 2.0s Bars
         ================================================================= */}
-        <section className="js-roadmap-section border-b border-slate-200/80 bg-[#F8FAFC] py-16 lg:py-24">
+        <section
+          ref={roadmapRef}
+          className="js-roadmap-section border-b border-slate-200/80 bg-[#F8FAFC] py-16 lg:py-24"
+        >
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="js-reveal flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
               <SectionHeading
@@ -752,11 +896,11 @@ export default function AboutMission() {
                   </div>
                 </div>
 
-                <div className="divide-y divide-slate-200">
-                  {EXPORT_ROADMAP.map((row) => (
+                <div className="js-ledger-list divide-y divide-slate-200">
+                  {EXPORT_ROADMAP.map((row, idx) => (
                     <div
                       key={row.year}
-                      className={`grid grid-cols-12 items-center gap-3 px-6 py-5 ${
+                      className={`js-ledger-row grid grid-cols-12 items-center gap-3 px-6 py-5 ${
                         row.highlight
                           ? "bg-[#EFF6FF]"
                           : "bg-white even:bg-[#FAFCFF]"
@@ -778,7 +922,14 @@ export default function AboutMission() {
                               : "text-[17px] text-[#051324]"
                           }`}
                         >
-                          {row.target}
+                          <CountUp
+                            target={row.target}
+                            prefix={row.prefix}
+                            suffix={row.suffix}
+                            comma={row.comma}
+                            duration={2200 + idx * 140}
+                            active={roadmapIn}
+                          />
                         </span>
                       </div>
                     </div>
@@ -791,25 +942,37 @@ export default function AboutMission() {
                 <div>
                   <div className="flex items-center justify-between border-b border-slate-200 pb-4">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="h-4.5 w-4.5 text-[#1D5FA7]" />
+                      <TrendingUp className="h-[18px] w-[18px] text-[#1D5FA7]" />
                       <h3 className="text-[13px] font-extrabold uppercase tracking-[0.12em] text-[#051324]">
                         Proportional Trajectory (2025-26 to 2035-36)
                       </h3>
                     </div>
-                    <span className="rounded bg-[#EFF6FF] px-2.5 py-0.5 text-[11.5px] font-extrabold text-[#154378]">
-                      10X Scale
+                    <span className="rounded bg-[#EFF6FF] px-2.5 py-0.5 text-[11.5px] font-extrabold text-[#154378] tabular-nums">
+                      <CountUp
+                        target={10}
+                        suffix="X Scale"
+                        duration={2400}
+                        active={roadmapIn}
+                      />
                     </span>
                   </div>
 
                   <div className="mt-6 space-y-6">
-                    {EXPORT_ROADMAP.map((row) => (
+                    {EXPORT_ROADMAP.map((row, idx) => (
                       <div key={`bar-${row.year}`}>
                         <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
                           <span className="font-extrabold text-[#051324] tabular-nums">
                             {row.year}
                           </span>
                           <span className="font-bold text-[#154378] tabular-nums">
-                            {row.target}
+                            <CountUp
+                              target={row.target}
+                              prefix={row.prefix}
+                              suffix={row.suffix}
+                              comma={row.comma}
+                              duration={2200 + idx * 140}
+                              active={roadmapIn}
+                            />
                           </span>
                         </div>
                         <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-100">
@@ -817,7 +980,7 @@ export default function AboutMission() {
                             data-width={row.pct}
                             className="js-roadmap-bar h-full rounded-full"
                             style={{
-                              width: row.pct,
+                              width: "0%",
                               backgroundColor: row.color,
                             }}
                           />
@@ -850,13 +1013,13 @@ export default function AboutMission() {
               />
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="js-stagger-grid mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {WHY_IT_MATTERS.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.num} className="js-reveal h-full">
+                  <div key={item.num} className="js-stagger-item h-full">
                     <motion.div
-                      whileHover={{ y: -4 }}
+                      whileHover={{ y: -5 }}
                       transition={{ duration: 0.22 }}
                       className="group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-[0_2px_12px_-6px_rgba(11,37,69,0.08)] transition-colors hover:border-[#1D5FA7]/60 hover:bg-[#FAFBFD]"
                     >
@@ -886,12 +1049,15 @@ export default function AboutMission() {
         </section>
 
         {/* =================================================================
-            7. MISSION IMPLEMENTATION — Coordinated Governance & Highlights
+            7. MISSION IMPLEMENTATION — CountUp Architecture + Highlights
         ================================================================= */}
-        <section className="border-b border-slate-200/80 bg-[#F4F7FB] py-16 lg:py-24">
+        <section
+          ref={implRef}
+          className="border-b border-slate-200/80 bg-[#F4F7FB] py-16 lg:py-24"
+        >
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-              {/* Left: Narrative + 08 / 17 / 28 / 59 Architecture Grid */}
+              {/* Left: Narrative + 08 / 17 / 28 / 59 CountUp Grid */}
               <div className="js-reveal lg:col-span-5">
                 <SectionHeading
                   kicker="Mission Implementation"
@@ -911,15 +1077,20 @@ export default function AboutMission() {
                   </p>
                 </div>
 
-                {/* 2x2 Architecture Count Grid */}
-                <div className="mt-7 grid grid-cols-2 gap-3.5">
-                  {IMPLEMENTATION_STATS.map((st) => (
+                {/* 2x2 Architecture Count Grid (00 → 08/17/28/59) */}
+                <div className="js-stagger-grid mt-7 grid grid-cols-2 gap-3.5">
+                  {IMPLEMENTATION_STATS.map((st, idx) => (
                     <div
                       key={st.label}
-                      className="rounded-xl border border-slate-200 border-t-[3px] border-t-[#0B2545] bg-white p-4 shadow-sm"
+                      className="js-stagger-item rounded-xl border border-slate-200 border-t-[3px] border-t-[#0B2545] bg-white p-4 shadow-sm"
                     >
                       <p className="font-serif-gov text-[30px] font-black leading-none text-[#051324] tabular-nums">
-                        {st.count}
+                        <CountUp
+                          target={st.count}
+                          padZero={st.padZero}
+                          duration={2200 + idx * 140}
+                          active={implIn}
+                        />
                       </p>
                       <p className="mt-1.5 text-[13px] font-bold text-[#154378]">
                         {st.label}
@@ -941,16 +1112,16 @@ export default function AboutMission() {
                     </span>
                   </div>
 
-                  <div className="divide-y divide-slate-200/80">
+                  <div className="js-ledger-list divide-y divide-slate-200/80">
                     {IMPLEMENTATION_HIGHLIGHTS.map((hl) => {
                       const Icon = hl.icon;
                       return (
                         <div
                           key={hl.title}
-                          className="group flex items-start gap-4 px-6 py-4.5 transition-colors hover:bg-[#F8FAFC]"
+                          className="js-ledger-row group flex items-start gap-4 px-6 py-[18px] transition-colors hover:bg-[#F8FAFC]"
                         >
                           <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-[#F4F7FB] text-[#0B2545] transition-colors group-hover:border-[#0B2545] group-hover:bg-[#0B2545] group-hover:text-white">
-                            <Icon className="h-4.5 w-4.5" />
+                            <Icon className="h-[18px] w-[18px]" />
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
@@ -998,7 +1169,7 @@ export default function AboutMission() {
                 <div className="flex flex-col items-start gap-3 lg:col-span-4 lg:items-end">
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Link
-                      to="/districts"
+                      to="/district"
                       className="group inline-flex items-center gap-2.5 rounded-md bg-white px-7 py-3.5 text-[14.5px] font-extrabold text-[#0B2545] shadow-md transition-colors hover:bg-[#EFF6FF]"
                     >
                       <span>Explore Export Opportunities</span>
