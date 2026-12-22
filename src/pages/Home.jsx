@@ -17,6 +17,7 @@ import {
   Calendar,
   Download,
   Factory,
+  FileCheck2,
   FileText,
   Globe2,
   Landmark,
@@ -27,6 +28,7 @@ import {
   Pause,
   Phone,
   Play,
+  RotateCcw,
   ShieldCheck,
   Ship,
   Store,
@@ -38,15 +40,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* --------------------------------------------------------------------------
    OFFICIAL MEDIA CONFIG
-   Launch se pehle src/assets/* se official GoMP emblem, CM/ACS portraits
-   aur licensed MPIDC/export infrastructure photos yahan import karein.
 -------------------------------------------------------------------------- */
-const MP_EMBLEM_URL = ""; // Official GoMP emblem PNG
-const CM_PHOTO_URL = "/mohan-yadav.png"; // Official portrait of Dr. Mohan Yadav
-const ACS_PHOTO_URL = "/neeraj.png"; // Official portrait of Neeraj Mandloi
+const MP_EMBLEM_URL = "/mp-logo.png";
+const CM_PHOTO_URL = "/mohan-yadav.png";
+const ACS_PHOTO_URL = "/neeraj.png";
 
 const ABOUT_PHOTO_URL =
-  "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1400&q=85";
+  "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80";
 
 const GLANCE_STATS = [
   {
@@ -80,37 +80,57 @@ const GLANCE_STATS = [
 ];
 
 const MISSION_FACTS = [
-  { label: "Mission Period", value: "2026-27 to 2035-36" },
-  { label: "Baseline Exports (2025-26)", value: "₹68,837 Crore" },
-  { label: "Target Exports (2035-36)", value: "₹7 Lakh Crore" },
-  { label: "New Exporters Target", value: "10,000" },
+  { label: "Mission Period", text: "2026-27 to 2035-36" },
+  {
+    label: "Baseline Exports (2025-26)",
+    target: 68837,
+    prefix: "₹",
+    suffix: " Crore",
+    comma: true,
+  },
+  {
+    label: "Target Exports (2035-36)",
+    target: 7,
+    prefix: "₹",
+    suffix: " Lakh Crore",
+  },
+  { label: "New Exporters Target", target: 10000, comma: true },
 ];
 
 const EXPORT_MILESTONES = [
   {
     year: "2025-26",
-    value: "₹68,837 Cr",
+    target: 68837,
+    prefix: "₹",
+    suffix: " Cr",
+    comma: true,
     tag: "Baseline",
     width: "9.8%",
     color: "#94A3B8",
   },
   {
     year: "2027-28",
-    value: "₹1 Lakh Cr",
+    target: 1,
+    prefix: "₹",
+    suffix: " Lakh Cr",
     tag: "500 new exporters",
     width: "14.3%",
     color: "#3B82C4",
   },
   {
     year: "2030-31",
-    value: "₹2 Lakh Cr",
+    target: 2,
+    prefix: "₹",
+    suffix: " Lakh Cr",
     tag: "Phase 1 · 3,000 exporters",
     width: "28.6%",
     color: "#1D5FA7",
   },
   {
     year: "2035-36",
-    value: "₹7 Lakh Cr",
+    target: 7,
+    prefix: "₹",
+    suffix: " Lakh Cr",
     tag: "10X Goal · 10,000 exporters",
     width: "100%",
     color: "#0B2545",
@@ -119,10 +139,10 @@ const EXPORT_MILESTONES = [
 ];
 
 const PHASE_METRICS = [
-  { count: "08", label: "Strategic Pillars", detail: "Core focus areas" },
-  { count: "17", label: "Major Programmes", detail: "Flagship interventions" },
-  { count: "28", label: "Phase-1 Objectives", detail: "Structured milestones" },
-  { count: "59", label: "Time-bound Actions", detail: "Assigned & tracked" },
+  { count: 8, padZero: 2, label: "Strategic Pillars", detail: "Core focus areas" },
+  { count: 17, padZero: 2, label: "Major Programmes", detail: "Flagship interventions" },
+  { count: 28, padZero: 2, label: "Phase-1 Objectives", detail: "Structured milestones" },
+  { count: 59, padZero: 2, label: "Time-bound Actions", detail: "Assigned & tracked" },
 ];
 
 const EIGHT_PILLARS = [
@@ -132,9 +152,8 @@ const EIGHT_PILLARS = [
     desc: "Preparing new exporters and supporting existing exporters to expand.",
     icon: Users,
     angle: -26,
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80",
-    alt: "Exporter development and training session",
+    image: "/expoter-development.png",
+    alt: "Exporter development training and capacity building session",
   },
   {
     num: "02",
@@ -143,7 +162,7 @@ const EIGHT_PILLARS = [
     icon: Globe2,
     angle: -6,
     image:
-      "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=760&q=78",
     alt: "International shipping port connecting global markets",
   },
   {
@@ -153,7 +172,7 @@ const EIGHT_PILLARS = [
     icon: Landmark,
     angle: 18,
     image:
-      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=760&q=78",
     alt: "Export credit and trade finance documentation review",
   },
   {
@@ -163,7 +182,7 @@ const EIGHT_PILLARS = [
     icon: Ship,
     angle: 38,
     image:
-      "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=760&q=78",
     alt: "Intermodal container freight logistics terminal",
   },
   {
@@ -173,7 +192,7 @@ const EIGHT_PILLARS = [
     icon: ShieldCheck,
     angle: 148,
     image:
-      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80",
+      "https://i.pinimg.com/736x/85/28/1b/85281b4e650fc3a5b48371aacf63e576.jpg",
     alt: "Quality testing laboratory for export compliance",
   },
   {
@@ -183,7 +202,7 @@ const EIGHT_PILLARS = [
     icon: Factory,
     angle: 174,
     image:
-      "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=760&q=78",
     alt: "Modern export-oriented industrial park facility",
   },
   {
@@ -193,7 +212,7 @@ const EIGHT_PILLARS = [
     icon: TrendingUp,
     angle: 204,
     image:
-      "https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=900&q=80",
+      "https://i.pinimg.com/1200x/ea/27/f2/ea27f2678fac662772215fef755cb9ec.jpg",
     alt: "Manufacturing unit supporting new export investments",
   },
   {
@@ -202,8 +221,7 @@ const EIGHT_PILLARS = [
     desc: "Promoting district-level exports and online export opportunities.",
     icon: Store,
     angle: -40,
-    image:
-      "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=900&q=80",
+    image: "/district.png",
     alt: "MSME entrepreneur fulfilling online export orders",
   },
 ];
@@ -223,31 +241,42 @@ const EXPORTER_RESOURCES = [
     num: "01",
     title: "Mission Export from Madhya Pradesh – Mission and Action Plan",
     category: "Action Plan",
-    to: "/resources",
+    subtitle: "Edition 1 · December 2026 · 21 Pages PDF",
+    featured: true,
+    badgeStyle: "bg-[#0B2545] text-white",
+    to: "/resource",
   },
   {
     num: "02",
     title: "Madhya Pradesh Export Promotion Policy 2025",
     category: "State Policy",
-    to: "/resources",
+    subtitle: "Freight, marketing, certification & credit assistance",
+    badgeStyle: "bg-[#E0ECFA] text-[#0B2545]",
+    to: "/resource",
   },
   {
     num: "03",
     title: "FTA Handbook for Exporters",
     category: "Handbook",
+    subtitle: "Preferential tariffs & rules of origin guide",
+    badgeStyle: "bg-[#EEF2F6] text-[#154378]",
     to: "/market-access",
   },
   {
     num: "04",
     title: "FTA Action Plan 2026-27",
     category: "Action Plan",
+    subtitle: "State-wide trade agreement utilisation plan",
+    badgeStyle: "bg-[#E0ECFA] text-[#154378]",
     to: "/market-access",
   },
   {
     num: "05",
     title: "District Export Action Plans",
     category: "55 Districts",
-    to: "/districts",
+    subtitle: "District-wise products, clusters & export roadmaps",
+    badgeStyle: "bg-[#DBEAFE] text-[#0B2545]",
+    to: "/district",
   },
 ];
 
@@ -257,16 +286,16 @@ const LATEST_UPDATES = [
     tag: "Launch",
     text: "Mission Export from Madhya Pradesh launched by Hon'ble Chief Minister Dr. Mohan Yadav.",
     image:
-      "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=480&q=76",
     alt: "Cargo port representing the launch of Mission Export from Madhya Pradesh",
-    to: "/resources",
+    to: "/resource",
   },
   {
     date: "5 November 2026",
     tag: "FTA Initiative",
     text: "FTA Accelerator launched to support exporters in leveraging India's Free Trade Agreements.",
     image:
-      "https://images.unsplash.com/photo-1605745341112-85968b19335b?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1605745341112-85968b19335b?auto=format&fit=crop&w=480&q=76",
     alt: "Container ship crossing international sea routes",
     to: "/market-access",
   },
@@ -307,15 +336,21 @@ const RIBBON_ITEMS = [
 ];
 
 /* --------------------------------------------------------------------------
-   HELPERS
+   HELPERS — Smooth ~2.4s CountUp from 0 (easeOutSine)
 -------------------------------------------------------------------------- */
-function useInViewOnce(threshold = 0.18) {
+function useInViewOnce(threshold = 0.1) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || inView) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -323,44 +358,72 @@ function useInViewOnce(threshold = 0.18) {
           io.disconnect();
         }
       },
-      { threshold },
+      { threshold, rootMargin: "0px 0px -20px 0px" },
     );
+
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
+  }, [threshold, inView]);
 
   return [ref, inView];
 }
 
-function CountUp({ target, prefix = "", suffix = "", comma, active }) {
-  const [val, setVal] = useState(target);
+function CountUp({
+  target,
+  prefix = "",
+  suffix = "",
+  comma = false,
+  decimals = 0,
+  padZero = 0,
+  duration = 2400,
+  active = false,
+}) {
+  const [val, setVal] = useState(0);
+  const doneRef = useRef(false);
 
   useEffect(() => {
-    if (!active) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVal(target);
-      return;
-    }
+    if (!active || doneRef.current) return;
 
     let raf;
     const t0 = performance.now();
-    const duration = 1150;
 
     const tick = (now) => {
       const p = Math.min((now - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
+      // easeOutSine: steady visible counting across the full 2.2-2.6s duration
+      const eased = Math.sin((p * Math.PI) / 2);
+      const current = target * eased;
+
+      setVal(
+        decimals > 0 ? Number(current.toFixed(decimals)) : Math.round(current),
+      );
+
+      if (p < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setVal(target);
+        doneRef.current = true;
+      }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, target]);
+  }, [active, target, duration, decimals]);
+
+  let formatted;
+  if (decimals > 0) {
+    formatted = val.toFixed(decimals);
+  } else if (comma) {
+    formatted = Math.round(val).toLocaleString("en-IN");
+  } else if (padZero > 0) {
+    formatted = String(Math.round(val)).padStart(padZero, "0");
+  } else {
+    formatted = String(Math.round(val));
+  }
 
   return (
     <>
       {prefix}
-      {comma ? val.toLocaleString("en-IN") : val}
+      {formatted}
       {suffix}
     </>
   );
@@ -402,25 +465,29 @@ function EmblemSeal({ src }) {
 
   if (src && !failed) {
     return (
-      <img
-        src={src}
-        alt="Government of Madhya Pradesh"
-        onError={() => setFailed(true)}
-        className="h-14 w-14 shrink-0 rounded-full bg-white object-contain p-1 ring-1 ring-white/40 shadow-sm"
-      />
+      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full">
+        <img
+          src={src}
+          alt="Government of Madhya Pradesh"
+          fetchPriority="high"
+          decoding="sync"
+          onError={() => setFailed(true)}
+          className="h-full w-full scale-[1.22] object-cover object-center"
+        />
+      </div>
     );
   }
 
   return (
     <div
-      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/40 bg-[#154378]/85 text-center backdrop-blur-sm shadow-sm"
+      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/40 bg-[#154378]/85 text-center backdrop-blur-sm shadow-sm"
       aria-label="Official Seal Placeholder"
     >
-      <div className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-dashed border-[#BFDBFE]/65 text-white">
-        <span className="font-serif-gov text-[12px] font-bold leading-none tracking-[0.06em]">
+      <div className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-dashed border-[#BFDBFE]/65 text-white">
+        <span className="font-serif-gov text-[13px] font-bold leading-none tracking-[0.06em]">
           MP
         </span>
-        <span className="mt-0.5 text-[7px] font-semibold uppercase tracking-[0.08em] text-[#DBEAFE]">
+        <span className="mt-0.5 text-[7.5px] font-semibold uppercase tracking-[0.08em] text-[#DBEAFE]">
           GOVT
         </span>
       </div>
@@ -428,52 +495,22 @@ function EmblemSeal({ src }) {
   );
 }
 
-function LeaderPortrait({ src, alt, initials }) {
-  const [failed, setFailed] = useState(false);
-
-  if (src && !failed) {
-    return (
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        onError={() => setFailed(true)}
-        className="h-[88px] w-[76px] shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover object-top shadow-sm"
-      />
-    );
-  }
-
-  return (
-    <div
-      className="flex h-[88px] w-[76px] shrink-0 flex-col items-center justify-center rounded-lg border border-slate-200 bg-[#F4F7FB] text-[#0B2545] select-none"
-      aria-label={alt}
-    >
-      <span className="font-serif-gov text-[22px] font-bold tracking-[0.04em]">
-        {initials}
-      </span>
-      <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-        Portrait
-      </span>
-    </div>
-  );
-}
-
 function SectionHeading({ kicker, title, subtitle }) {
   return (
-    <div className="max-w-[720px]">
+    <div className="max-w-[740px]">
       {kicker && (
         <div className="flex items-center gap-2.5">
-          <span className="h-[1.5px] w-6 bg-[#1D5FA7]" aria-hidden="true" />
-          <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#1D5FA7]">
+          <span className="h-[2px] w-7 bg-[#0B2545]" aria-hidden="true" />
+          <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-[#154378]">
             {kicker}
           </p>
         </div>
       )}
-      <h2 className="font-serif-gov mt-2.5 text-[28px] sm:text-[36px] font-bold leading-[1.16] tracking-[-0.015em] text-[#0B2545]">
+      <h2 className="font-serif-gov mt-2.5 text-[28px] sm:text-[36px] font-black leading-[1.15] tracking-[-0.015em] text-[#051324]">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-3 text-[15px] leading-[1.68] text-slate-600">
+        <p className="mt-3 text-[15px] font-medium leading-[1.68] text-[#1E293B]">
           {subtitle}
         </p>
       )}
@@ -482,43 +519,81 @@ function SectionHeading({ kicker, title, subtitle }) {
 }
 
 /* --------------------------------------------------------------------------
-   INTERACTIVE 3D HANGING BLUE CONTAINER (mouse tilt + 360° click/drag)
+   INTERACTIVE 3D HANGING BLUE CONTAINER (Optimized — 0 React re-renders/frame)
+   Works reliably on PC hover, click-drag 360°, and mobile touch even when
+   Windows OS animations / reduced motion are turned off.
 -------------------------------------------------------------------------- */
 function InstitutionalContainer3D({ pillarAngle, activeNum }) {
   const stageRef = useRef(null);
   const cubeRef = useRef(null);
   const shadowRef = useRef(null);
+  const angleTextRef = useRef(null);
+
   const draggingRef = useRef(false);
-  const originRef = useRef({ x: 0, y: 0, rx: -11, ry: -26 });
-  const targetRef = useRef({ rx: -11, ry: -26 });
-  const currRef = useRef({ rx: -11, ry: -26 });
+  const hoveringRef = useRef(false);
+  const pillarRef = useRef(pillarAngle);
+  const dragStartRef = useRef({ x: 0, y: 0, rx: -14, ry: pillarAngle });
+  const targetRef = useRef({ rx: -14, ry: pillarAngle });
+  const currRef = useRef({ rx: -14, ry: pillarAngle });
+
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 520 : false,
+  );
 
   useEffect(() => {
-    if (!draggingRef.current) {
-      targetRef.current = { rx: -11, ry: pillarAngle };
+    const mq = window.matchMedia("(max-width: 519px)");
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    pillarRef.current = pillarAngle;
+    if (!draggingRef.current && !hoveringRef.current) {
+      targetRef.current = { rx: -14, ry: pillarAngle };
     }
   }, [pillarAngle]);
 
+  // Single 60fps RAF loop: cursor tilt + 360° drag + idle sway + vertical bob
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
     let raf;
-    const loop = () => {
-      currRef.current.rx += (targetRef.current.rx - currRef.current.rx) * 0.085;
-      currRef.current.ry += (targetRef.current.ry - currRef.current.ry) * 0.085;
+    let lastAngle = -1;
+
+    const loop = (time) => {
+      if (!draggingRef.current && !hoveringRef.current) {
+        const swayY = Math.sin(time * 0.0011) * 14;
+        const swayX = Math.cos(time * 0.00085) * 4;
+        targetRef.current.rx = -14 + swayX;
+        targetRef.current.ry = pillarRef.current + swayY;
+      }
+
+      const ease = draggingRef.current ? 0.25 : hoveringRef.current ? 0.16 : 0.08;
+      currRef.current.rx += (targetRef.current.rx - currRef.current.rx) * ease;
+      currRef.current.ry += (targetRef.current.ry - currRef.current.ry) * ease;
 
       const { rx, ry } = currRef.current;
+      const bobY = Math.sin(time * 0.0013) * 6;
+
       if (cubeRef.current) {
-        cubeRef.current.style.transform = `rotateX(${rx.toFixed(
-          2,
-        )}deg) rotateY(${ry.toFixed(2)}deg)`;
+        cubeRef.current.style.transform = `translate3d(0, ${bobY.toFixed(
+          1,
+        )}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
       }
+
       if (shadowRef.current) {
-        const sx = Math.max(-24, Math.min(24, -ry * 0.14));
-        const sc = 1 + Math.abs(Math.sin((ry * Math.PI) / 180)) * 0.12;
+        const sx = Math.max(-34, Math.min(34, -Math.sin((ry * Math.PI) / 180) * 26));
+        const sc = 0.92 + Math.abs(Math.sin((ry * Math.PI) / 180)) * 0.2;
         shadowRef.current.style.transform = `translate3d(${sx.toFixed(
           1,
         )}px, 0, 0) scaleX(${sc.toFixed(3)})`;
+      }
+
+      // Direct DOM text update (zero React re-renders!)
+      const deg = ((Math.round(ry) % 360) + 360) % 360;
+      if (angleTextRef.current && deg !== lastAngle) {
+        angleTextRef.current.textContent = `${deg}°`;
+        lastAngle = deg;
       }
 
       raf = requestAnimationFrame(loop);
@@ -528,70 +603,125 @@ function InstitutionalContainer3D({ pillarAngle, activeNum }) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const handleMove = (e) => {
-    if (draggingRef.current) {
-      const dx = e.clientX - originRef.current.x;
-      const dy = e.clientY - originRef.current.y;
+  // Window-level drag tracking with mouse-button guard
+  useEffect(() => {
+    const onWinMove = (e) => {
+      if (!draggingRef.current) return;
+      if (e.pointerType === "mouse" && e.buttons === 0) {
+        draggingRef.current = false;
+        return;
+      }
+      const dx = e.clientX - dragStartRef.current.x;
+      const dy = e.clientY - dragStartRef.current.y;
       targetRef.current = {
-        rx: Math.max(-38, Math.min(26, originRef.current.rx - dy * 0.36)),
-        ry: originRef.current.ry + dx * 0.68,
+        rx: Math.max(-42, Math.min(30, dragStartRef.current.rx - dy * 0.48)),
+        ry: dragStartRef.current.ry + dx * 0.85,
       };
-      return;
-    }
+    };
 
+    const onWinUp = () => {
+      draggingRef.current = false;
+    };
+
+    window.addEventListener("pointermove", onWinMove);
+    window.addEventListener("pointerup", onWinUp);
+    window.addEventListener("pointercancel", onWinUp);
+    return () => {
+      window.removeEventListener("pointermove", onWinMove);
+      window.removeEventListener("pointerup", onWinUp);
+      window.removeEventListener("pointercancel", onWinUp);
+    };
+  }, []);
+
+  const handlePointerMove = (e) => {
+    if (draggingRef.current) return;
+    if (e.pointerType === "touch") return;
     const r = stageRef.current?.getBoundingClientRect();
     if (!r) return;
-    const nx = (e.clientX - r.left) / r.width - 0.5;
-    const ny = (e.clientY - r.top) / r.height - 0.5;
+    hoveringRef.current = true;
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+
     targetRef.current = {
-      rx: -10 - ny * 26,
-      ry: -20 + nx * 130,
+      rx: -14 - ny * 26,
+      ry: pillarRef.current + nx * 88,
     };
   };
 
-  const handleDown = (e) => {
+  const handlePointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType === "mouse") e.preventDefault();
     draggingRef.current = true;
-    originRef.current = {
+    hoveringRef.current = true;
+    dragStartRef.current = {
       x: e.clientX,
       y: e.clientY,
-      rx: targetRef.current.rx,
-      ry: targetRef.current.ry,
+      rx: currRef.current.rx,
+      ry: currRef.current.ry,
     };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
-  const handleUp = () => {
+  const handlePointerLeave = () => {
+    if (!draggingRef.current) {
+      hoveringRef.current = false;
+    }
+  };
+
+  const handleResetView = (e) => {
+    e.stopPropagation();
+    hoveringRef.current = false;
     draggingRef.current = false;
+    targetRef.current = { rx: -14, ry: pillarRef.current };
   };
 
-  const W = 310;
-  const H = 148;
-  const D = 128;
+  const W = isMobile ? 228 : 320;
+  const H = isMobile ? 112 : 154;
+  const D = isMobile ? 96 : 132;
+
+  const faceBase = {
+    backfaceVisibility: "hidden",
+    WebkitBackfaceVisibility: "hidden",
+    pointerEvents: "none",
+  };
 
   return (
     <div
       ref={stageRef}
-      onPointerMove={handleMove}
-      onPointerDown={handleDown}
-      onPointerUp={handleUp}
-      onPointerLeave={handleUp}
-      className="relative flex min-h-[300px] sm:min-h-[348px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200/90 bg-gradient-to-b from-[#F8FAFC] to-[#EEF3F9] p-4 select-none touch-none cursor-grab active:cursor-grabbing"
+      onPointerMove={handlePointerMove}
+      onPointerDown={handlePointerDown}
+      onPointerLeave={handlePointerLeave}
+      onDragStart={(e) => e.preventDefault()}
+      className="relative flex min-h-[310px] sm:min-h-[372px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-b from-[#F8FAFC] via-[#F2F6FB] to-[#E6EEF7] p-5 shadow-[0_8px_28px_-16px_rgba(11,37,69,0.16)] select-none touch-none cursor-grab active:cursor-grabbing"
     >
+      {/* Top status bar inside 3D stage */}
+      <div className="pointer-events-none absolute top-4 left-4 right-4 z-20 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200/90 bg-white/90 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#0B2545] shadow-sm backdrop-blur-sm">
+          <span className="h-2 w-2 rounded-full bg-[#1D5FA7]" />
+          <span>3D Preview ·</span>
+          <span ref={angleTextRef} className="tabular-nums">
+            0°
+          </span>
+        </span>
+
+        <button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={handleResetView}
+          className="pointer-events-auto inline-flex items-center gap-1 rounded-md border border-slate-200/90 bg-white/90 px-2.5 py-1 text-[10.5px] font-bold text-[#154378] shadow-sm backdrop-blur-sm transition-colors hover:border-[#0B2545] hover:bg-[#0B2545] hover:text-white cursor-pointer"
+        >
+          <RotateCcw className="h-3 w-3" />
+          Reset
+        </button>
+      </div>
+
       {/* Overhead steel pulley & rigging cables */}
       <svg
         viewBox="0 0 360 110"
-        className="z-10 w-[235px] sm:w-[300px] -mb-9 pointer-events-none"
+        className="pointer-events-none z-10 mt-6 w-[210px] sm:w-[300px] -mb-8"
         fill="none"
         aria-hidden="true"
       >
-        <line
-          x1="180"
-          y1="0"
-          x2="180"
-          y2="18"
-          stroke="#0B2545"
-          strokeWidth="5"
-        />
+        <line x1="180" y1="0" x2="180" y2="18" stroke="#0B2545" strokeWidth="5" />
         <rect x="166" y="16" width="28" height="26" rx="5" fill="#0B2545" />
         <circle cx="180" cy="29" r="5" fill="#CBD5E1" />
         <path
@@ -600,159 +730,137 @@ function InstitutionalContainer3D({ pillarAngle, activeNum }) {
           strokeWidth="4"
           strokeLinecap="round"
         />
-        <line
-          x1="180"
-          y1="56"
-          x2="36"
-          y2="110"
-          stroke="#475569"
-          strokeWidth="2"
-        />
-        <line
-          x1="180"
-          y1="56"
-          x2="324"
-          y2="110"
-          stroke="#475569"
-          strokeWidth="2"
-        />
-        <line
-          x1="180"
-          y1="56"
-          x2="112"
-          y2="105"
-          stroke="#94A3B8"
-          strokeWidth="1.5"
-        />
-        <line
-          x1="180"
-          y1="56"
-          x2="248"
-          y2="105"
-          stroke="#94A3B8"
-          strokeWidth="1.5"
-        />
+        <line x1="180" y1="56" x2="36" y2="110" stroke="#475569" strokeWidth="2" />
+        <line x1="180" y1="56" x2="324" y2="110" stroke="#475569" strokeWidth="2" />
+        <line x1="180" y1="56" x2="112" y2="105" stroke="#94A3B8" strokeWidth="1.5" />
+        <line x1="180" y1="56" x2="248" y2="105" stroke="#94A3B8" strokeWidth="1.5" />
       </svg>
 
-      {/* Hanging 3D steel container */}
-      <div className="mp-crane-bob flex items-center justify-center">
+      {/* Static perspective host (prevents GPU preserve-3d flattening on PC) */}
+      <div
+        className="pointer-events-none flex items-center justify-center py-4"
+        style={{ perspective: "1150px", perspectiveOrigin: "50% 48%" }}
+      >
         <div
-          className="scale-[0.74] sm:scale-[0.94] lg:scale-100"
-          style={{ perspective: "1150px" }}
+          ref={cubeRef}
+          className="relative"
+          style={{
+            width: `${W}px`,
+            height: `${H}px`,
+            transformStyle: "preserve-3d",
+            willChange: "transform",
+            transform: `translate3d(0, 0, 0) rotateX(-14deg) rotateY(${pillarAngle}deg)`,
+          }}
         >
+          {/* Front wall */}
           <div
-            ref={cubeRef}
-            className="relative"
+            className="mp-steel-front absolute inset-0 flex items-center justify-between border-y-[7px] border-x-[5px] sm:border-y-[8px] sm:border-x-[6px] border-[#0B2545] px-4 sm:px-6"
+            style={{ ...faceBase, transform: `translateZ(${D / 2}px)` }}
+          >
+            <div className="border border-white/30 bg-[#0B2545]/80 px-2.5 py-1 sm:px-3 sm:py-1.5 text-white">
+              <p className="text-[10px] sm:text-[12px] font-bold leading-none tracking-[0.14em]">
+                MP EXPORT
+              </p>
+              <p className="mt-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.14em] text-[#DBEAFE]">
+                10X · 2035-36
+              </p>
+            </div>
+            <div className="text-right font-mono text-[8.5px] sm:text-[10px] leading-tight text-white">
+              <p className="font-bold">MPIDC · GoMP</p>
+              <p className="text-[#DBEAFE]">PILLAR {activeNum}</p>
+            </div>
+            <span className="absolute -top-2 -left-1.5 h-3.5 w-3.5 bg-[#071B34]" />
+            <span className="absolute -top-2 -right-1.5 h-3.5 w-3.5 bg-[#071B34]" />
+            <span className="absolute -bottom-2 -left-1.5 h-3.5 w-3.5 bg-[#071B34]" />
+            <span className="absolute -bottom-2 -right-1.5 h-3.5 w-3.5 bg-[#071B34]" />
+          </div>
+
+          {/* Back wall */}
+          <div
+            className="mp-steel-front absolute inset-0 flex items-center justify-center border-y-[7px] border-x-[5px] sm:border-y-[8px] sm:border-x-[6px] border-[#0B2545]"
             style={{
-              width: `${W}px`,
-              height: `${H}px`,
-              transformStyle: "preserve-3d",
-              transform: "rotateX(-11deg) rotateY(-26deg)",
+              ...faceBase,
+              transform: `rotateY(180deg) translateZ(${D / 2}px)`,
             }}
           >
-            {/* Front wall */}
-            <div
-              className="mp-steel-front absolute inset-0 flex items-center justify-between border-y-[8px] border-x-[6px] border-[#0B2545] px-6"
-              style={{ transform: `translateZ(${D / 2}px)` }}
-            >
-              <div className="border border-white/30 bg-[#0B2545]/75 px-3 py-1.5 text-white">
-                <p className="text-[12px] font-bold leading-none tracking-[0.14em]">
-                  MP EXPORT
-                </p>
-                <p className="mt-1 text-[9px] font-semibold tracking-[0.14em] text-[#DBEAFE]">
-                  10X · 2035-36
-                </p>
-              </div>
-              <div className="text-right font-mono text-[10px] leading-tight text-white">
-                <p className="font-bold">MPIDC · GOI</p>
-                <p className="text-[#DBEAFE]">PILLAR {activeNum}</p>
-              </div>
-              <span className="absolute -top-2 -left-1.5 h-3.5 w-3.5 bg-[#071B34]" />
-              <span className="absolute -top-2 -right-1.5 h-3.5 w-3.5 bg-[#071B34]" />
-              <span className="absolute -bottom-2 -left-1.5 h-3.5 w-3.5 bg-[#071B34]" />
-              <span className="absolute -bottom-2 -right-1.5 h-3.5 w-3.5 bg-[#071B34]" />
-            </div>
-
-            {/* Back wall */}
-            <div
-              className="mp-steel-front absolute inset-0 flex items-center justify-center border-y-[8px] border-x-[6px] border-[#0B2545]"
-              style={{ transform: `rotateY(180deg) translateZ(${D / 2}px)` }}
-            >
-              <span className="text-[12.5px] font-bold tracking-[0.2em] text-white/90">
-                LOCAL TO GLOBAL
-              </span>
-            </div>
-
-            {/* Right double cargo doors */}
-            <div
-              className="absolute top-0 flex border-y-[8px] border-x-[6px] border-[#081C36] bg-[#154378]"
-              style={{
-                width: `${D}px`,
-                height: `${H}px`,
-                left: `${(W - D) / 2}px`,
-                transform: `rotateY(90deg) translateZ(${W / 2}px)`,
-              }}
-            >
-              <div className="relative h-full w-1/2 border-r-2 border-[#071B34] bg-[#103561]">
-                <span className="absolute inset-y-2 right-2.5 w-1 rounded-full bg-slate-200/80" />
-                <span className="absolute inset-y-2 left-3 w-1 rounded-full bg-slate-300/70" />
-              </div>
-              <div className="relative h-full w-1/2 bg-[#154378]">
-                <span className="absolute inset-y-2 left-2.5 w-1 rounded-full bg-slate-200/80" />
-                <span className="absolute inset-y-2 right-3 w-1 rounded-full bg-slate-300/70" />
-              </div>
-            </div>
-
-            {/* Left end wall */}
-            <div
-              className="mp-steel-side absolute top-0 flex items-center justify-center border-y-[8px] border-x-[6px] border-[#081C36]"
-              style={{
-                width: `${D}px`,
-                height: `${H}px`,
-                left: `${(W - D) / 2}px`,
-                transform: `rotateY(-90deg) translateZ(${W / 2}px)`,
-              }}
-            >
-              <span className="text-[10px] font-bold tracking-[0.16em] text-[#DBEAFE]">
-                GOVT OF MP
-              </span>
-            </div>
-
-            {/* Top roof */}
-            <div
-              className="mp-steel-roof absolute left-0 border-[5px] border-[#0B2545]"
-              style={{
-                width: `${W}px`,
-                height: `${D}px`,
-                top: `${(H - D) / 2}px`,
-                transform: `rotateX(90deg) translateZ(${H / 2}px)`,
-              }}
-            />
-
-            {/* Bottom chassis */}
-            <div
-              className="absolute left-0 border-[4px] border-[#071B34] bg-[#081C36]"
-              style={{
-                width: `${W}px`,
-                height: `${D}px`,
-                top: `${(H - D) / 2}px`,
-                transform: `rotateX(-90deg) translateZ(${H / 2}px)`,
-              }}
-            />
+            <span className="text-[10.5px] sm:text-[13px] font-bold tracking-[0.2em] text-white/95">
+              LOCAL TO GLOBAL
+            </span>
           </div>
+
+          {/* Right double cargo doors */}
+          <div
+            className="absolute top-0 flex border-y-[7px] border-x-[5px] sm:border-y-[8px] sm:border-x-[6px] border-[#081C36] bg-[#154378]"
+            style={{
+              ...faceBase,
+              width: `${D}px`,
+              height: `${H}px`,
+              left: `${(W - D) / 2}px`,
+              transform: `rotateY(90deg) translateZ(${W / 2}px)`,
+            }}
+          >
+            <div className="relative h-full w-1/2 border-r-2 border-[#071B34] bg-[#103561]">
+              <span className="absolute inset-y-2 right-2 w-1 rounded-full bg-slate-200/80" />
+              <span className="absolute inset-y-2 left-2.5 w-1 rounded-full bg-slate-300/70" />
+            </div>
+            <div className="relative h-full w-1/2 bg-[#154378]">
+              <span className="absolute inset-y-2 left-2 w-1 rounded-full bg-slate-200/80" />
+              <span className="absolute inset-y-2 right-2.5 w-1 rounded-full bg-slate-300/70" />
+            </div>
+          </div>
+
+          {/* Left end wall */}
+          <div
+            className="mp-steel-side absolute top-0 flex items-center justify-center border-y-[7px] border-x-[5px] sm:border-y-[8px] sm:border-x-[6px] border-[#081C36]"
+            style={{
+              ...faceBase,
+              width: `${D}px`,
+              height: `${H}px`,
+              left: `${(W - D) / 2}px`,
+              transform: `rotateY(-90deg) translateZ(${W / 2}px)`,
+            }}
+          >
+            <span className="text-[8.5px] sm:text-[10px] font-bold tracking-[0.16em] text-[#DBEAFE]">
+              GOVT OF MP
+            </span>
+          </div>
+
+          {/* Top roof */}
+          <div
+            className="mp-steel-roof absolute left-0 border-[4px] sm:border-[5px] border-[#0B2545]"
+            style={{
+              ...faceBase,
+              width: `${W}px`,
+              height: `${D}px`,
+              top: `${(H - D) / 2}px`,
+              transform: `rotateX(90deg) translateZ(${H / 2}px)`,
+            }}
+          />
+
+          {/* Bottom chassis */}
+          <div
+            className="absolute left-0 border-[4px] border-[#071B34] bg-[#081C36]"
+            style={{
+              ...faceBase,
+              width: `${W}px`,
+              height: `${D}px`,
+              top: `${(H - D) / 2}px`,
+              transform: `rotateX(-90deg) translateZ(${H / 2}px)`,
+            }}
+          />
         </div>
       </div>
 
       {/* Floor shadow */}
       <div
         ref={shadowRef}
-        className="mt-7 h-4 w-[210px] sm:w-[270px] rounded-full bg-[#0B2545]/15 blur-xl pointer-events-none"
+        className="pointer-events-none mt-4 h-4 w-[190px] sm:w-[270px] rounded-full bg-[#0B2545]/18 blur-xl"
         aria-hidden="true"
       />
 
-      <p className="mt-2 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-slate-500">
+      <p className="pointer-events-none mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-600">
         <Move className="h-3.5 w-3.5 text-[#1D5FA7]" />
-        <span>Move cursor or drag to rotate container</span>
+        <span>Move cursor or drag to rotate 360°</span>
       </p>
     </div>
   );
@@ -766,14 +874,22 @@ export default function Home() {
   const heroBgRef = useRef(null);
 
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [heroReady, setHeroReady] = useState(false);
   const [tickerPaused, setTickerPaused] = useState(false);
   const [fontScale, setFontScale] = useState(100);
   const [activeSector, setActiveSector] = useState(null);
   const [activePillar, setActivePillar] = useState(0);
 
-  const [statsRef, statsIn] = useInViewOnce(0.2);
+  const [statsRef, statsIn] = useInViewOnce(0.1);
+  const [factsRef, factsIn] = useInViewOnce(0.1);
+  const [phaseRef, phaseIn] = useInViewOnce(0.1);
+  const [sectorRef, sectorIn] = useInViewOnce(0.1);
 
-  // Smooth top reading-progress bar (Framer Motion)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setHeroReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -788,52 +904,71 @@ export default function Home() {
     };
   }, [fontScale]);
 
-  // GSAP + ScrollTrigger choreography (auto-cleaned via gsap.context)
+  // Lightweight GSAP choreography (no ribbon transform conflicts)
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
     const ctx = gsap.context(() => {
-      // 1. Hero entrance stagger
       gsap.fromTo(
         ".js-hero-in",
-        { y: 20, opacity: 0 },
+        { y: 24, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.72,
+          duration: 0.78,
           stagger: 0.08,
           ease: "power3.out",
-          clearProps: "transform",
+          clearProps: "transform,opacity",
         },
       );
 
-      // 2. Hero background parallax
       if (heroBgRef.current) {
         gsap.to(heroBgRef.current, {
-          yPercent: 12,
+          yPercent: 14,
+          scale: 1.08,
           ease: "none",
           scrollTrigger: {
             trigger: ".js-hero-section",
             start: "top top",
             end: "bottom top",
-            scrub: 0.4,
+            scrub: 0.45,
           },
         });
       }
 
-      // 3. Section block reveals
       gsap.utils.toArray(".js-reveal").forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 20, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            ease: "power2.out",
-            clearProps: "transform",
+            duration: 0.68,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
+              start: "top 90%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      gsap.utils.toArray(".js-stagger-grid").forEach((grid) => {
+        const items = grid.querySelectorAll(".js-stagger-item");
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { y: 24, opacity: 0, scale: 0.98 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.07,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: grid,
               start: "top 88%",
               once: true,
             },
@@ -841,23 +976,41 @@ export default function Home() {
         );
       });
 
-      // 4. Curved blue corridor route line across Eight Pillars
-      gsap.utils.toArray(".js-route-line").forEach((path) => {
-        const len = path.getTotalLength ? path.getTotalLength() : 1200;
-        gsap.set(path, { strokeDasharray: `${len}`, strokeDashoffset: len });
-        gsap.to(path, {
-          strokeDashoffset: 0,
-          duration: 1.3,
-          ease: "power2.out",
+      gsap.fromTo(
+        ".js-curtain-img",
+        { clipPath: "inset(8% 0% 0% 0%)", scale: 1.05 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          scale: 1,
+          duration: 0.95,
+          ease: "power3.out",
+          clearProps: "clipPath",
           scrollTrigger: {
-            trigger: ".js-pillars-grid",
-            start: "top 82%",
+            trigger: ".js-curtain-img",
+            start: "top 88%",
             once: true,
           },
-        });
-      });
+        },
+      );
 
-      // 5. Sector bar fill widths via ScrollTrigger
+      gsap.fromTo(
+        ".js-ledger-row",
+        { x: -16, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: ".js-ledger-list",
+            start: "top 88%",
+            once: true,
+          },
+        },
+      );
+
       gsap.utils.toArray(".js-sector-bar").forEach((bar) => {
         const pct = bar.getAttribute("data-width") || "0%";
         gsap.fromTo(
@@ -865,60 +1018,28 @@ export default function Home() {
           { width: "0%" },
           {
             width: pct,
-            duration: 0.95,
-            ease: "power3.out",
+            duration: 2.1,
+            ease: "power2.out",
             scrollTrigger: {
               trigger: ".js-sector-section",
-              start: "top 80%",
+              start: "top 84%",
               once: true,
             },
           },
         );
       });
 
-      // 6. Top-4 share segmented bar
       gsap.fromTo(
         ".js-top4-bar",
         { width: "0%" },
         {
           width: "84%",
-          duration: 1.1,
-          ease: "power3.out",
+          duration: 2.2,
+          ease: "power2.out",
           scrollTrigger: {
             trigger: ".js-sector-section",
-            start: "top 80%",
+            start: "top 84%",
             once: true,
-          },
-        },
-      );
-
-      // 7. Subtle horizontal scrub shift on crossed blue ribbon band
-      gsap.fromTo(
-        ".js-ribbon-shift-a",
-        { xPercent: -3 },
-        {
-          xPercent: 3,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".mp-ribbon-band",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.5,
-          },
-        },
-      );
-
-      gsap.fromTo(
-        ".js-ribbon-shift-b",
-        { xPercent: 3 },
-        {
-          xPercent: -3,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".mp-ribbon-band",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.5,
           },
         },
       );
@@ -933,12 +1054,12 @@ export default function Home() {
   const ringC = 2 * Math.PI * ringR;
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div
         ref={pageRef}
-        className="w-full overflow-x-clip bg-white text-slate-800"
+        className="w-full overflow-x-clip bg-white text-[#0F172A]"
       >
-        {/* Slim reading-progress line */}
+        {/* Top reading-progress line */}
         <motion.div
           style={{ scaleX }}
           className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-[#1D5FA7]"
@@ -948,11 +1069,10 @@ export default function Home() {
         {/* =================================================================
             TOP GOVERNMENT UTILITY STRIP
         ================================================================= */}
-        <div className="mp-tricolor-bar h-[3px] w-full" aria-hidden="true" />
         <div className="border-b border-white/10 bg-[#071B34] text-slate-200">
           <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8 text-[11.5px]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-semibold text-white">
+              <span className="font-bold text-white">
                 Government of Madhya Pradesh
               </span>
               <span
@@ -961,7 +1081,7 @@ export default function Home() {
               >
                 |
               </span>
-              <span className="hidden sm:inline text-slate-300">
+              <span className="hidden sm:inline font-medium text-slate-300">
                 Department of Industrial Policy &amp; Investment Promotion
               </span>
             </div>
@@ -969,7 +1089,7 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <a
                 href="tel:07552577145"
-                className="hidden md:inline-flex items-center gap-1.5 text-slate-200 transition-colors hover:text-white"
+                className="hidden md:inline-flex items-center gap-1.5 font-medium text-slate-200 transition-colors hover:text-white"
               >
                 <Phone className="h-3 w-3 text-[#93C5FD]" />
                 <span>Export Helpline: 0755-2577145</span>
@@ -995,7 +1115,7 @@ export default function Home() {
                     type="button"
                     aria-pressed={fontScale === btn.value}
                     onClick={() => setFontScale(btn.value)}
-                    className={`px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
                       fontScale === btn.value
                         ? "bg-[#1D5FA7] text-white"
                         : "text-slate-300 hover:bg-white/10 hover:text-white"
@@ -1010,40 +1130,44 @@ export default function Home() {
         </div>
 
         {/* =================================================================
-            1. HERO SECTION — Crisp Photo + Clean Executive Mandate Card
+            1. HERO SECTION — Priority LCP Image + 2.4s CountUp Mandate Card
         ================================================================= */}
         <section className="js-hero-section relative overflow-hidden bg-[#0B2545] text-white">
           {!heroImgFailed && (
             <div
               ref={heroBgRef}
-              className="absolute -inset-y-12 inset-x-0 pointer-events-none"
+              className="absolute -inset-y-14 inset-x-0 pointer-events-none"
             >
               <img
                 src={heroBgImg}
                 alt="Cargo containers and export logistics terminal"
+                fetchPriority="high"
+                decoding="sync"
                 onError={() => setHeroImgFailed(true)}
                 className="h-full w-full scale-[1.03] object-cover object-[65%_58%]"
               />
             </div>
           )}
 
-          {/* Directional scrim — text readable on left, photo sharp on right */}
+          <div
+            className="mp-subtle-grid absolute inset-0 pointer-events-none opacity-65"
+            aria-hidden="true"
+          />
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                "linear-gradient(96deg, rgba(7, 27, 52, 0.90) 0%, rgba(11, 37, 69, 0.64) 45%, rgba(11, 37, 69, 0.16) 76%, rgba(7, 27, 52, 0.34) 100%)",
+                "linear-gradient(96deg, rgba(7, 27, 52, 0.92) 0%, rgba(11, 37, 69, 0.68) 45%, rgba(11, 37, 69, 0.2) 76%, rgba(7, 27, 52, 0.38) 100%)",
             }}
             aria-hidden="true"
           />
           <div
-            className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#071B34]/60 to-transparent pointer-events-none"
+            className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#071B34]/65 to-transparent pointer-events-none"
             aria-hidden="true"
           />
 
           <div className="relative z-10 mx-auto max-w-[1380px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-              {/* Left: Official Heading & Narrative */}
               <div className="lg:col-span-7 xl:col-span-8">
                 <div className="js-hero-in flex items-center gap-4">
                   <EmblemSeal src={MP_EMBLEM_URL} />
@@ -1051,13 +1175,13 @@ export default function Home() {
                     <p className="text-[11.5px] sm:text-[12.5px] font-bold uppercase tracking-[0.15em] text-[#BFDBFE]">
                       Government of Madhya Pradesh Initiative
                     </p>
-                    <p className="mt-0.5 text-[12.5px] text-slate-200">
+                    <p className="mt-0.5 text-[12.5px] font-medium text-slate-200">
                       Mission Period: 2026-27 to 2035-36
                     </p>
                   </div>
                 </div>
 
-                <h1 className="js-hero-in font-serif-gov mt-6 text-[32px] sm:text-[46px] lg:text-[54px] font-bold uppercase leading-[1.1] tracking-[-0.015em] text-white drop-shadow-[0_2px_12px_rgba(7,27,52,0.35)]">
+                <h1 className="js-hero-in font-serif-gov mt-6 text-[32px] sm:text-[46px] lg:text-[54px] font-black uppercase leading-[1.1] tracking-[-0.015em] text-white drop-shadow-[0_2px_12px_rgba(7,27,52,0.4)]">
                   Mission Export from Madhya Pradesh
                 </h1>
 
@@ -1069,11 +1193,11 @@ export default function Home() {
                   <span className="h-[3px] w-9 bg-[#3B82C4]" />
                 </div>
 
-                <p className="js-hero-in mt-5 text-[19px] sm:text-[22px] font-semibold leading-[1.35] text-white">
+                <p className="js-hero-in mt-5 text-[19px] sm:text-[22px] font-bold leading-[1.35] text-white">
                   Ten Times the State&apos;s Goods Exports in Ten Years.
                 </p>
 
-                <p className="js-hero-in mt-3 max-w-[640px] text-[15px] sm:text-[15.5px] leading-[1.7] text-slate-200">
+                <p className="js-hero-in mt-3 max-w-[640px] text-[15px] sm:text-[15.5px] font-medium leading-[1.7] text-slate-200">
                   Taking Madhya Pradesh&apos;s products to global markets
                   through exporter development, market access, investment and
                   strong export infrastructure.
@@ -1083,7 +1207,7 @@ export default function Home() {
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Link
                       to="/about"
-                      className="group inline-flex items-center gap-2 rounded-md bg-white px-6 py-3 text-[14px] font-bold text-[#0B2545] shadow-md transition-colors hover:bg-[#EFF6FF]"
+                      className="group inline-flex items-center gap-2 rounded-md bg-white px-6 py-3 text-[14px] font-extrabold text-[#0B2545] shadow-md transition-colors hover:bg-[#EFF6FF]"
                     >
                       <span>Explore the Mission</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -1092,8 +1216,8 @@ export default function Home() {
 
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Link
-                      to="/districts"
-                      className="group inline-flex items-center gap-2 rounded-md border border-white/55 bg-[#0B2545]/55 px-6 py-3 text-[14px] font-semibold text-white backdrop-blur-[4px] transition-colors hover:border-white hover:bg-[#1D5FA7]"
+                      to="/district"
+                      className="group inline-flex items-center gap-2 rounded-md border border-white/55 bg-[#0B2545]/55 px-6 py-3 text-[14px] font-bold text-white backdrop-blur-[4px] transition-colors hover:border-white hover:bg-[#1D5FA7]"
                     >
                       <span>Explore Export Opportunities</span>
                       <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1102,48 +1226,67 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right: Modern Elevated Mandate Summary Card */}
+              {/* Right: Elevated Mandate Card (Smooth 2.4s-2.6s CountUp) */}
               <div className="js-hero-in lg:col-span-5 xl:col-span-4">
-                <div className="rounded-xl border border-white/25 border-t-[4px] border-t-[#1D5FA7] bg-white/95 p-6 sm:p-7 text-[#0B2545] shadow-2xl backdrop-blur-md">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#1D5FA7]">
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.25 }}
+                  className="rounded-xl border border-white/25 border-t-[4px] border-t-[#1D5FA7] bg-white/95 p-6 sm:p-7 text-[#051324] shadow-2xl backdrop-blur-md"
+                >
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#1D5FA7]">
                     Mission Mandate
                   </p>
 
-                  <div className="mt-5 divide-y divide-slate-200/80">
+                  <div className="mt-5 divide-y divide-slate-200/90">
                     <div className="pb-5">
-                      <p className="font-serif-gov text-[30px] sm:text-[34px] font-bold leading-none tracking-[-0.01em] text-[#0B2545] tabular-nums">
-                        ₹7 Lakh Crore
+                      <p className="font-serif-gov text-[30px] sm:text-[34px] font-black leading-none tracking-[-0.01em] text-[#051324] tabular-nums">
+                        <CountUp
+                          target={7}
+                          prefix="₹"
+                          suffix=" Lakh Crore"
+                          duration={2300}
+                          active={heroReady}
+                        />
                       </p>
-                      <p className="mt-1.5 text-[13px] font-medium text-slate-600">
+                      <p className="mt-1.5 text-[13px] font-semibold text-slate-600">
                         Export Target by 2035-36
                       </p>
                     </div>
 
                     <div className="py-5">
-                      <p className="font-serif-gov text-[30px] sm:text-[34px] font-bold leading-none tracking-[-0.01em] text-[#0B2545] tabular-nums">
-                        10,000
+                      <p className="font-serif-gov text-[30px] sm:text-[34px] font-black leading-none tracking-[-0.01em] text-[#051324] tabular-nums">
+                        <CountUp
+                          target={10000}
+                          comma
+                          duration={2600}
+                          active={heroReady}
+                        />
                       </p>
-                      <p className="mt-1.5 text-[13px] font-medium text-slate-600">
+                      <p className="mt-1.5 text-[13px] font-semibold text-slate-600">
                         New Exporters to be Prepared
                       </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 pt-5 text-[12.5px]">
                       <div>
-                        <p className="text-slate-500">Mission Period</p>
-                        <p className="mt-0.5 font-bold text-[#0B2545]">
+                        <p className="font-medium text-slate-500">
+                          Mission Period
+                        </p>
+                        <p className="mt-0.5 font-extrabold text-[#0B2545]">
                           2026-27 to 2035-36
                         </p>
                       </div>
                       <div>
-                        <p className="text-slate-500">First Phase</p>
-                        <p className="mt-0.5 font-bold text-[#0B2545]">
+                        <p className="font-medium text-slate-500">
+                          First Phase
+                        </p>
+                        <p className="mt-0.5 font-extrabold text-[#0B2545]">
                           Until 31 Mar 2031
                         </p>
                       </div>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </div>
             </div>
           </div>
@@ -1152,32 +1295,40 @@ export default function Home() {
         </section>
 
         {/* =================================================================
-            ANNOUNCEMENT TICKER (Clean subtle bar + Pause / Play)
+            ANNOUNCEMENT TICKER (Seamless Infinite Scroll)
         ================================================================= */}
         <div className="border-b border-slate-200 bg-[#F8FAFC]">
           <div className="mp-ticker-wrap mx-auto flex max-w-[1380px] items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#0B2545] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
+            <div className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#0B2545] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.09em] text-white shadow-sm">
+              <span className="mp-live-dot relative inline-flex h-2 w-2 rounded-full bg-[#60A5FA]" />
               <Megaphone className="h-3.5 w-3.5 text-[#93C5FD]" />
               <span>Updates</span>
             </div>
 
             <div className="min-w-0 flex-1 overflow-hidden">
               <div
-                className={`mp-ticker-track flex w-max items-center gap-10 text-[13px] font-medium text-slate-700 ${
+                className={`mp-ticker-track text-[13px] font-semibold text-[#1E293B] ${
                   tickerPaused ? "is-paused" : ""
                 }`}
               >
-                {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-flex items-center gap-10 whitespace-nowrap"
+                {[0, 1].map((copy) => (
+                  <div
+                    key={`tick-copy-${copy}`}
+                    className="flex shrink-0 items-center"
                   >
-                    <span>{item}</span>
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[#1D5FA7]"
-                    />
-                  </span>
+                    {TICKER_ITEMS.map((item, idx) => (
+                      <span
+                        key={`tick-${copy}-${idx}`}
+                        className="inline-flex items-center whitespace-nowrap pr-10"
+                      >
+                        <span>{item}</span>
+                        <span
+                          aria-hidden="true"
+                          className="ml-10 h-1.5 w-1.5 rounded-full bg-[#1D5FA7]"
+                        />
+                      </span>
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
@@ -1188,7 +1339,7 @@ export default function Home() {
               aria-label={
                 tickerPaused ? "Play announcements" : "Pause announcements"
               }
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-[#0B2545] transition-colors hover:border-[#0B2545] hover:bg-[#0B2545] hover:text-white cursor-pointer"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-[#0B2545] transition-colors hover:border-[#0B2545] hover:bg-[#0B2545] hover:text-white cursor-pointer"
             >
               {tickerPaused ? (
                 <Play className="h-3.5 w-3.5" />
@@ -1200,7 +1351,7 @@ export default function Home() {
         </div>
 
         {/* =================================================================
-            2. THE MISSION AT A GLANCE — Clean Modern KPI Cards
+            2. THE MISSION AT A GLANCE — Smooth 2.3s–2.6s KPI Cards
         ================================================================= */}
         <section
           ref={statsRef}
@@ -1214,47 +1365,46 @@ export default function Home() {
               />
               <Link
                 to="/about"
-                className="group inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#154378] border-b border-transparent pb-0.5 transition-colors hover:border-[#1D5FA7] hover:text-[#0B2545]"
+                className="group inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13.5px] font-bold text-[#154378] transition-colors hover:border-[#1D5FA7] hover:text-[#0B2545]"
               >
                 <span>View Mission Overview</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {GLANCE_STATS.map((stat) => (
-                <div key={stat.title} className="js-reveal h-full">
+            <div className="js-stagger-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {GLANCE_STATS.map((stat, i) => (
+                <div key={stat.title} className="js-stagger-item h-full">
                   <motion.div
-                    whileHover={{ y: -4 }}
+                    whileHover={{ y: -5 }}
                     transition={{ duration: 0.22 }}
-                    className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_2px_12px_-6px_rgba(11,37,69,0.08)] transition-colors hover:border-[#1D5FA7]/50"
+                    className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_3px_16px_-8px_rgba(11,37,69,0.12)] transition-colors hover:border-[#1D5FA7]/60 hover:shadow-md"
                   >
                     <span
-                      className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-[0.28] bg-[#0B2545] transition-all duration-300 group-hover:scale-x-100 group-hover:bg-[#1D5FA7]"
+                      className="absolute inset-x-0 top-0 h-[3.5px] origin-left scale-x-[0.28] bg-[#0B2545] transition-all duration-300 group-hover:scale-x-100 group-hover:bg-[#1D5FA7]"
                       aria-hidden="true"
                     />
 
                     <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 tabular-nums">
-                          {stat.index}
-                        </span>
-                      </div>
+                      <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400 tabular-nums">
+                        {stat.index}
+                      </span>
 
-                      <p className="font-serif-gov mt-4 text-[32px] sm:text-[36px] font-bold leading-none tracking-[-0.015em] text-[#0B2545] tabular-nums">
+                      <p className="font-serif-gov mt-4 text-[32px] sm:text-[36px] font-black leading-none tracking-[-0.015em] text-[#051324] tabular-nums">
                         <CountUp
                           target={stat.target}
                           prefix={stat.prefix}
                           suffix={stat.suffix}
                           comma={stat.comma}
+                          duration={2200 + i * 160}
                           active={statsIn}
                         />
                       </p>
 
-                      <h3 className="mt-3 text-[15px] font-bold text-[#154378]">
+                      <h3 className="mt-3 text-[15.5px] font-extrabold text-[#154378]">
                         {stat.title}
                       </h3>
-                      <p className="mt-1.5 text-[13.5px] leading-[1.58] text-slate-600">
+                      <p className="mt-1.5 text-[13.5px] font-medium leading-[1.58] text-[#334155]">
                         {stat.desc}
                       </p>
                     </div>
@@ -1266,50 +1416,48 @@ export default function Home() {
         </section>
 
         {/* =================================================================
-    3. ABOUT THE MISSION — Left Content | Right Image (Aligned)
-================================================================= */}
+            3. ABOUT THE MISSION — Left Content | Right Image (Aligned)
+        ================================================================= */}
         <section className="border-b border-slate-200/80 bg-white">
           <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-            {/* Row 1: Left Content | Right Image */}
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-14">
-              {/* Left Side: Heading, Copy & Actions */}
               <div className="js-reveal flex flex-col justify-between gap-6 lg:col-span-6">
                 <div className="flex flex-col gap-5">
                   <div>
                     <div className="flex items-center gap-3">
                       <span
-                        className="h-[1.5px] w-7 bg-[#1D5FA7]"
+                        className="h-[2px] w-7 bg-[#0B2545]"
                         aria-hidden="true"
                       />
-                      <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#1D5FA7]">
+                      <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-[#154378]">
                         About the Mission
                       </p>
                     </div>
-                    <h2 className="font-serif-gov mt-3 text-[30px] sm:text-[38px] lg:text-[42px] font-bold leading-[1.15] tracking-[-0.015em] text-[#0B2545]">
+                    <h2 className="font-serif-gov mt-3 text-[30px] sm:text-[38px] lg:text-[42px] font-black leading-[1.14] tracking-[-0.015em] text-[#051324]">
                       Taking Madhya Pradesh to the World
                     </h2>
                   </div>
 
-                  <p className="max-w-[60ch] text-[15.5px] sm:text-[16px] leading-[1.7] text-slate-700">
+                  <p className="max-w-[60ch] text-[15.5px] sm:text-[16px] font-semibold leading-[1.7] text-[#0F172A]">
                     Mission Export from Madhya Pradesh is a state-wide
                     initiative of the Government of Madhya Pradesh to accelerate
                     goods exports and strengthen the state&apos;s position in
                     global markets.
                   </p>
 
-                  <div className="max-w-[60ch] space-y-3.5 text-[15px] leading-[1.76] text-slate-600">
+                  <div className="max-w-[60ch] space-y-3.5 text-[15px] font-medium leading-[1.76] text-[#334155]">
                     <p>
                       The mission aims to increase the state&apos;s goods
                       exports from{" "}
-                      <span className="font-semibold text-[#0B2545]">
+                      <span className="font-bold text-[#051324]">
                         ₹68,837 crore in 2025-26
                       </span>{" "}
                       to{" "}
-                      <span className="font-semibold text-[#0B2545]">
+                      <span className="font-bold text-[#051324]">
                         ₹7 lakh crore by 2035-36
                       </span>{" "}
                       and prepare{" "}
-                      <span className="font-semibold text-[#0B2545]">
+                      <span className="font-bold text-[#051324]">
                         10,000 new exporters
                       </span>
                       .
@@ -1328,7 +1476,7 @@ export default function Home() {
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Link
                       to="/about"
-                      className="group inline-flex items-center gap-2.5 rounded-md bg-[#0B2545] px-6 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#154378]"
+                      className="group inline-flex items-center gap-2.5 rounded-md bg-[#0B2545] px-6 py-3 text-[14px] font-bold text-white transition-colors hover:bg-[#154378]"
                     >
                       <span>Know More About the Mission</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -1337,7 +1485,7 @@ export default function Home() {
 
                   <Link
                     to="/pillars"
-                    className="group inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13.5px] font-semibold text-[#154378] transition-colors hover:border-[#1D5FA7] hover:text-[#0B2545]"
+                    className="group inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13.5px] font-bold text-[#154378] transition-colors hover:border-[#1D5FA7] hover:text-[#0B2545]"
                   >
                     <span>View Phase-1 Action Plan</span>
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1345,22 +1493,21 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right Side: Equal-Height Image */}
-              <figure className="js-reveal group flex h-full flex-col lg:col-span-6">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0F2F57] shadow-sm lg:aspect-auto lg:flex-1 lg:min-h-[380px]">
+              <figure className="group flex h-full flex-col lg:col-span-6">
+                <div className="js-curtain-img relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0F2F57] shadow-md lg:aspect-auto lg:flex-1 lg:min-h-[380px]">
                   <SmartPhoto
                     src={ABOUT_PHOTO_URL}
                     alt="Export containers at an international trade terminal"
                     label="Madhya Pradesh Export Ecosystem"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] lg:absolute lg:inset-0"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] lg:absolute lg:inset-0"
                   />
                 </div>
-                <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 border-l-2 border-[#1D5FA7] pl-3 text-[12.5px] text-slate-500">
+                <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 border-l-2 border-[#1D5FA7] pl-3 text-[12.5px] font-medium text-[#334155]">
                   <span>
                     Coordinated action across departments, 55 districts &amp;
                     export industries
                   </span>
-                  <span className="font-semibold text-[#0B2545] tabular-nums">
+                  <span className="font-extrabold text-[#051324] tabular-nums">
                     2026-27 to 2035-36
                   </span>
                 </figcaption>
@@ -1368,14 +1515,16 @@ export default function Home() {
             </div>
 
             {/* Row 2: Mission Profile Ledger | Goods Export Roadmap */}
-            <div className="js-reveal mt-14 grid grid-cols-1 gap-10 border-t border-slate-200 pt-12 lg:grid-cols-12 lg:gap-14">
-              {/* Mission Profile */}
-              <div className="lg:col-span-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0B2545] pb-3">
-                  <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
+            <div
+              ref={factsRef}
+              className="mt-14 grid grid-cols-1 gap-10 border-t border-slate-200 pt-12 lg:grid-cols-12 lg:gap-14"
+            >
+              <div className="js-ledger-list lg:col-span-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0B2545] pb-3">
+                  <h3 className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#051324]">
                     Mission Profile
                   </h3>
-                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#154378]">
                     <Calendar className="h-3.5 w-3.5 text-[#1D5FA7]" />
                     Phase 1 till 31 Mar 2031
                   </span>
@@ -1385,26 +1534,36 @@ export default function Home() {
                   {MISSION_FACTS.map((row) => (
                     <div
                       key={row.label}
-                      className="flex items-baseline justify-between gap-4 py-4"
+                      className="js-ledger-row flex items-baseline justify-between gap-4 py-4"
                     >
-                      <dt className="text-[13.5px] text-slate-600">
+                      <dt className="text-[13.5px] font-semibold text-[#334155]">
                         {row.label}
                       </dt>
-                      <dd className="whitespace-nowrap text-[15px] font-bold text-[#0B2545] tabular-nums">
-                        {row.value}
+                      <dd className="whitespace-nowrap text-[15.5px] font-black text-[#051324] tabular-nums">
+                        {row.text ? (
+                          row.text
+                        ) : (
+                          <CountUp
+                            target={row.target}
+                            prefix={row.prefix}
+                            suffix={row.suffix}
+                            comma={row.comma}
+                            duration={2400}
+                            active={factsIn}
+                          />
+                        )}
                       </dd>
                     </div>
                   ))}
                 </dl>
               </div>
 
-              {/* Goods Export Roadmap */}
               <div className="lg:col-span-7 lg:border-l lg:border-slate-200 lg:pl-12">
-                <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
-                  <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
+                <div className="flex items-baseline justify-between border-b-2 border-slate-200 pb-3">
+                  <h3 className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#051324]">
                     Goods Export Roadmap
                   </h3>
-                  <span className="text-[11.5px] font-semibold text-[#1D5FA7]">
+                  <span className="rounded bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#154378]">
                     10X Target
                   </span>
                 </div>
@@ -1414,32 +1573,39 @@ export default function Home() {
                     <div key={step.year}>
                       <div className="flex items-baseline justify-between gap-3">
                         <div className="flex min-w-0 items-baseline gap-2.5">
-                          <span className="shrink-0 text-[12.5px] font-bold text-[#0B2545] tabular-nums">
+                          <span className="shrink-0 text-[13px] font-extrabold text-[#051324] tabular-nums">
                             {step.year}
                           </span>
-                          <span className="truncate text-[12px] text-slate-500">
+                          <span className="truncate text-[12px] font-medium text-[#475569]">
                             {step.tag}
                           </span>
                         </div>
                         <span
                           className={`whitespace-nowrap tabular-nums ${
                             step.isGoal
-                              ? "text-[16px] font-bold text-[#0B2545]"
-                              : "text-[13.5px] font-semibold text-slate-700"
+                              ? "text-[16.5px] font-black text-[#051324]"
+                              : "text-[14px] font-bold text-[#1E293B]"
                           }`}
                         >
-                          {step.value}
+                          <CountUp
+                            target={step.target}
+                            prefix={step.prefix}
+                            suffix={step.suffix}
+                            comma={step.comma}
+                            duration={2200 + idx * 140}
+                            active={factsIn}
+                          />
                         </span>
                       </div>
 
-                      <div className="mt-2 h-[5px] w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="mt-2 h-[6px] w-full overflow-hidden rounded-full bg-slate-100">
                         <motion.div
                           initial={{ scaleX: 0 }}
                           whileInView={{ scaleX: 1 }}
-                          viewport={{ once: true, amount: 0.25 }}
+                          viewport={{ once: true, amount: 0.2 }}
                           transition={{
-                            duration: 0.85,
-                            delay: idx * 0.1,
+                            duration: 2.0,
+                            delay: idx * 0.12,
                             ease: [0.22, 1, 0.36, 1],
                           }}
                           className="h-full origin-left rounded-full"
@@ -1453,29 +1619,37 @@ export default function Home() {
                   ))}
                 </div>
 
-                <p className="mt-4 text-[11.5px] text-slate-500">
+                <p className="mt-4 text-[11.5px] font-medium text-[#475569]">
                   Bars scaled proportionally to the ₹7 lakh crore (2035-36)
                   goal.
                 </p>
               </div>
             </div>
 
-            {/* Row 3: Bottom Open Metrics Strip */}
-            <div className="js-reveal mt-14 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-slate-200 pt-9 md:grid-cols-4 md:gap-0 md:divide-x md:divide-slate-200">
+            {/* Row 3: Bottom Open Metrics Strip (Smooth 2.2s–2.6s CountUp) */}
+            <div
+              ref={phaseRef}
+              className="js-stagger-grid mt-14 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-slate-200 pt-9 md:grid-cols-4 md:gap-0 md:divide-x md:divide-slate-200"
+            >
               {PHASE_METRICS.map((item, idx) => (
                 <div
                   key={item.label}
-                  className={`${idx === 0 ? "md:pr-8" : "md:px-8"} ${
-                    idx === PHASE_METRICS.length - 1 ? "md:pr-0" : ""
-                  }`}
+                  className={`js-stagger-item ${
+                    idx === 0 ? "md:pr-8" : "md:px-8"
+                  } ${idx === PHASE_METRICS.length - 1 ? "md:pr-0" : ""}`}
                 >
-                  <p className="font-serif-gov text-[34px] sm:text-[40px] font-bold leading-none text-[#0B2545] tabular-nums">
-                    {item.count}
+                  <p className="font-serif-gov text-[34px] sm:text-[42px] font-black leading-none text-[#051324] tabular-nums">
+                    <CountUp
+                      target={item.count}
+                      padZero={item.padZero}
+                      duration={2200 + idx * 140}
+                      active={phaseIn}
+                    />
                   </p>
-                  <p className="mt-2 text-[14px] font-semibold text-[#154378]">
+                  <p className="mt-2 text-[14.5px] font-extrabold text-[#154378]">
                     {item.label}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] text-slate-500">
+                  <p className="mt-0.5 text-[12.5px] font-medium text-[#475569]">
                     {item.detail}
                   </p>
                 </div>
@@ -1483,16 +1657,17 @@ export default function Home() {
             </div>
           </div>
         </section>
+
         {/* =================================================================
-    DUAL BLUE CORRIDOR RIBBONS (Sharp Centered X-Cross)
-================================================================= */}
+            DUAL BLUE CORRIDOR RIBBONS (Pure Smooth CSS Infinite X-Cross)
+        ================================================================= */}
         <div
           className="mp-ribbon-band relative h-[150px] sm:h-[180px] w-full overflow-hidden border-y border-slate-200 bg-[#F8FAFC] select-none"
           aria-hidden="true"
         >
           {/* Back Ribbon: Right to Left (-3.5deg) */}
-          <div className="js-ribbon-shift-a absolute top-1/2 -left-[8%] z-10 w-[116%] -translate-y-1/2 -rotate-[3.5deg] overflow-hidden bg-[#154378] py-3">
-            <div className="mp-ribbon-left text-[12px] sm:text-[13.5px] font-bold uppercase tracking-[0.13em] text-[#DBEAFE]">
+          <div className="absolute top-1/2 -left-[8%] z-10 w-[116%] -translate-y-1/2 -rotate-[3.5deg] overflow-hidden bg-[#154378] py-3">
+            <div className="mp-ribbon-left text-[12px] sm:text-[13.5px] font-extrabold uppercase tracking-[0.13em] text-[#DBEAFE]">
               {[0, 1].map((copy) => (
                 <div
                   key={`track-a-${copy}`}
@@ -1513,8 +1688,8 @@ export default function Home() {
           </div>
 
           {/* Front Ribbon: Left to Right (+3.5deg) */}
-          <div className="js-ribbon-shift-b absolute top-1/2 -left-[8%] z-20 w-[116%] -translate-y-1/2 rotate-[3.5deg] overflow-hidden bg-[#0B2545] py-3 shadow-[0_10px_28px_-10px_rgba(11,37,69,0.45)]">
-            <div className="mp-ribbon-right text-[12px] sm:text-[13.5px] font-bold uppercase tracking-[0.13em] text-white">
+          <div className="absolute top-1/2 -left-[8%] z-20 w-[116%] -translate-y-1/2 rotate-[3.5deg] overflow-hidden bg-[#0B2545] py-3 shadow-[0_10px_28px_-10px_rgba(11,37,69,0.45)]">
+            <div className="mp-ribbon-right text-[12px] sm:text-[13.5px] font-extrabold uppercase tracking-[0.13em] text-white">
               {[0, 1].map((copy) => (
                 <div
                   key={`track-b-${copy}`}
@@ -1536,8 +1711,8 @@ export default function Home() {
         </div>
 
         {/* =================================================================
-    4. OFFICIAL LEADERSHIP MESSAGES — Large Portrait Executive Cards
-================================================================= */}
+            4. OFFICIAL LEADERSHIP MESSAGES — Large Portrait Executive Cards
+        ================================================================= */}
         <section className="border-b border-slate-200/80 bg-[#F4F7FB] py-16 lg:py-24">
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="js-reveal">
@@ -1547,181 +1722,180 @@ export default function Home() {
               />
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
-              {/* ================= CARD 1: CHIEF MINISTER ================= */}
-              <article className="js-reveal group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_28px_-14px_rgba(11,37,69,0.16)] transition-shadow duration-300 hover:shadow-[0_14px_38px_-16px_rgba(11,37,69,0.22)]">
-                <div className="h-1.5 w-full bg-[#0B2545]" aria-hidden="true" />
+            <div className="js-stagger-grid mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
+              {/* Chief Minister */}
+              <div className="js-stagger-item h-full">
+                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_28px_-14px_rgba(11,37,69,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(11,37,69,0.24)]">
+                  <div className="h-1.5 w-full bg-[#0B2545]" aria-hidden="true" />
 
-                {/* Large Top Portrait Banner + Identity */}
-                <div className="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-100 bg-gradient-to-br from-[#F8FAFC] to-[#EEF3F9]">
-                  {/* Large Portrait Frame */}
-                  <div className="relative sm:col-span-5 aspect-[4/4.3] sm:aspect-auto sm:min-h-[260px] overflow-hidden bg-[#0B2545]">
-                    {CM_PHOTO_URL ? (
-                      <img
-                        src={CM_PHOTO_URL}
-                        alt="Dr. Mohan Yadav, Hon'ble Chief Minister, Madhya Pradesh"
-                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0B2545] to-[#154378] text-white">
-                        <span className="font-serif-gov text-[44px] font-bold tracking-[0.04em]">
-                          MY
+                  <div className="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-100 bg-gradient-to-br from-[#F8FAFC] to-[#EEF3F9]">
+                    <div className="relative sm:col-span-5 aspect-[4/4.3] sm:aspect-auto sm:min-h-[260px] overflow-hidden bg-[#0B2545]">
+                      {CM_PHOTO_URL ? (
+                        <img
+                          src={CM_PHOTO_URL}
+                          alt="Dr. Mohan Yadav, Hon'ble Chief Minister, Madhya Pradesh"
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0B2545] to-[#154378] text-white">
+                          <span className="font-serif-gov text-[44px] font-bold tracking-[0.04em]">
+                            MY
+                          </span>
+                          <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#BFDBFE]">
+                            Official Portrait
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
+                      <div>
+                        <span className="inline-block rounded-md bg-[#0B2545]/10 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-[#0B2545]">
+                          Message from the Chief Minister
                         </span>
-                        <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#BFDBFE]">
-                          Official Portrait
-                        </span>
+
+                        <h3 className="font-serif-gov mt-4 text-[26px] sm:text-[28px] font-black leading-[1.15] text-[#051324]">
+                          Dr. Mohan Yadav
+                        </h3>
+                        <p className="mt-1.5 text-[14px] font-semibold leading-[1.5] text-[#334155]">
+                          Hon&apos;ble Chief Minister, Madhya Pradesh
+                        </p>
                       </div>
-                    )}
+
+                      <div className="mt-5 border-t border-slate-200/80 pt-3.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-[#0B2545]">
+                        Government of Madhya Pradesh
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Leader Details */}
-                  <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
-                    <div>
-                      <span className="inline-block rounded-md bg-[#0B2545]/8 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#0B2545]">
-                        Message from the Chief Minister
-                      </span>
+                  <div className="flex flex-1 flex-col p-6 sm:p-8">
+                    <h4 className="font-serif-gov text-[22px] font-black leading-[1.3] text-[#051324]">
+                      A Vision for Global Madhya Pradesh
+                    </h4>
 
-                      <h3 className="font-serif-gov mt-4 text-[26px] sm:text-[28px] font-bold leading-[1.15] text-[#0B2545]">
-                        Dr. Mohan Yadav
-                      </h3>
-                      <p className="mt-1.5 text-[14px] font-medium leading-[1.5] text-slate-600">
-                        Hon&apos;ble Chief Minister, Madhya Pradesh
+                    <div className="mt-4 space-y-3.5 text-[14.5px] font-medium leading-[1.78] text-[#334155]">
+                      <p>
+                        Under the leadership of the Hon&apos;ble Prime Minister,
+                        Shri Narendra Modi, India is moving towards the goal of
+                        Viksit Bharat by 2047. Exports are an important part of
+                        this goal, and Madhya Pradesh has decided to take up
+                        export promotion in mission mode.
+                      </p>
+                      <p>
+                        Mission Export from Madhya Pradesh sets one goal for the
+                        whole State: ten times our goods exports in ten years,
+                        to ₹7 lakh crore by 2035-36, and 10,000 new exporters.
+                      </p>
+                      <p>
+                        To our MSMEs, I say: the world is your market. To our
+                        farmers and farmer producer organisations: your produce
+                        can reach buyers abroad. To our artisans and One
+                        District One Product producers: your products have good
+                        prospects in global markets.
+                      </p>
+                      <p className="rounded-r-lg border-l-[3.5px] border-[#1D5FA7] bg-[#F4F7FB] py-3.5 pl-4 pr-4 font-bold text-[#051324]">
+                        I am confident that Madhya Pradesh will contribute its
+                        full share to the vision of &apos;Vocal for Local, Local
+                        to Global&apos;.
                       </p>
                     </div>
+                  </div>
+                </article>
+              </div>
 
-                    <div className="mt-5 flex items-center gap-2 border-t border-slate-200/80 pt-3.5 text-[12.5px] font-semibold text-[#1D5FA7]">
-                      <Calendar className="h-4 w-4 shrink-0" />
-                      <span>18 December 2026</span>
+              {/* Administration Foreword */}
+              <div className="js-stagger-item h-full">
+                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_28px_-14px_rgba(11,37,69,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(11,37,69,0.24)]">
+                  <div className="h-1.5 w-full bg-[#1D5FA7]" aria-hidden="true" />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-100 bg-gradient-to-br from-[#F8FAFC] to-[#EEF3F9]">
+                    <div className="relative sm:col-span-5 aspect-[4/4.3] sm:aspect-auto sm:min-h-[260px] overflow-hidden bg-[#154378]">
+                      {ACS_PHOTO_URL ? (
+                        <img
+                          src={ACS_PHOTO_URL}
+                          alt="Neeraj Mandloi, Additional Chief Secretary, Department of Industrial Policy and Investment Promotion, Government of Madhya Pradesh"
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#154378] to-[#1D5FA7] text-white">
+                          <span className="font-serif-gov text-[44px] font-bold tracking-[0.04em]">
+                            NM
+                          </span>
+                          <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#DBEAFE]">
+                            Official Portrait
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
+                      <div>
+                        <span className="inline-block rounded-md bg-[#1D5FA7]/10 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-[#1D5FA7]">
+                          Foreword · Administration
+                        </span>
+
+                        <h3 className="font-serif-gov mt-4 text-[26px] sm:text-[28px] font-black leading-[1.15] text-[#051324]">
+                          Neeraj Mandloi
+                        </h3>
+                        <p className="mt-1.5 text-[13.5px] font-semibold leading-[1.5] text-[#334155]">
+                          Additional Chief Secretary, Department of Industrial
+                          Policy and Investment Promotion, Government of Madhya
+                          Pradesh
+                        </p>
+                      </div>
+
+                      <div className="mt-5 border-t border-slate-200/80 pt-3.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-[#154378]">
+                        Government of Madhya Pradesh
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Message Body */}
-                <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h4 className="font-serif-gov text-[22px] font-bold leading-[1.3] text-[#0B2545]">
-                    A Vision for Global Madhya Pradesh
-                  </h4>
+                  <div className="flex flex-1 flex-col p-6 sm:p-8">
+                    <h4 className="font-serif-gov text-[22px] font-black leading-[1.3] text-[#051324]">
+                      A Coordinated Roadmap for Export Growth
+                    </h4>
 
-                  <div className="mt-4 space-y-3.5 text-[14.5px] leading-[1.78] text-slate-600">
-                    <p>
-                      Under the leadership of the Hon&apos;ble Prime Minister,
-                      Shri Narendra Modi, India is moving towards the goal of
-                      Viksit Bharat by 2047. Exports are an important part of
-                      this goal, and Madhya Pradesh has decided to take up
-                      export promotion in mission mode.
-                    </p>
-                    <p>
-                      Mission Export from Madhya Pradesh sets one goal for the
-                      whole State: ten times our goods exports in ten years, to
-                      ₹7 lakh crore by 2035-36, and 10,000 new exporters.
-                    </p>
-                    <p>
-                      To our MSMEs, I say: the world is your market. To our
-                      farmers and farmer producer organisations: your produce
-                      can reach buyers abroad. To our artisans and One District
-                      One Product producers: your products have good prospects
-                      in global markets.
-                    </p>
-                    <p className="rounded-r-lg border-l-[3px] border-[#1D5FA7] bg-[#F4F7FB] py-3.5 pl-4 pr-4 font-medium text-[#0B2545]">
-                      I am confident that Madhya Pradesh will contribute its
-                      full share to the vision of &apos;Vocal for Local, Local
-                      to Global&apos;.
-                    </p>
-                  </div>
-                </div>
-              </article>
-
-              {/* ================= CARD 2: ADMINISTRATION FOREWORD ================= */}
-              <article className="js-reveal group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_28px_-14px_rgba(11,37,69,0.16)] transition-shadow duration-300 hover:shadow-[0_14px_38px_-16px_rgba(11,37,69,0.22)]">
-                <div className="h-1.5 w-full bg-[#1D5FA7]" aria-hidden="true" />
-
-                {/* Large Top Portrait Banner + Identity */}
-                <div className="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-100 bg-gradient-to-br from-[#F8FAFC] to-[#EEF3F9]">
-                  {/* Large Portrait Frame */}
-                  <div className="relative sm:col-span-5 aspect-[4/4.3] sm:aspect-auto sm:min-h-[260px] overflow-hidden bg-[#154378]">
-                    {ACS_PHOTO_URL ? (
-                      <img
-                        src={ACS_PHOTO_URL}
-                        alt="Neeraj Mandloi, Additional Chief Secretary, Department of Industrial Policy and Investment Promotion, Government of Madhya Pradesh"
-                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#154378] to-[#1D5FA7] text-white">
-                        <span className="font-serif-gov text-[44px] font-bold tracking-[0.04em]">
-                          NM
-                        </span>
-                        <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#DBEAFE]">
-                          Official Portrait
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Leader Details */}
-                  <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
-                    <div>
-                      <span className="inline-block rounded-md bg-[#1D5FA7]/10 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#1D5FA7]">
-                        Foreword · Administration
-                      </span>
-
-                      <h3 className="font-serif-gov mt-4 text-[26px] sm:text-[28px] font-bold leading-[1.15] text-[#0B2545]">
-                        Neeraj Mandloi
-                      </h3>
-                      <p className="mt-1.5 text-[13.5px] font-medium leading-[1.5] text-slate-600">
-                        Additional Chief Secretary, Department of Industrial
-                        Policy and Investment Promotion, Government of Madhya
-                        Pradesh
+                    <div className="mt-4 space-y-3.5 text-[14.5px] font-medium leading-[1.78] text-[#334155]">
+                      <p>
+                        Mission Export from Madhya Pradesh provides a clear
+                        roadmap to transform the state&apos;s export ecosystem.
+                      </p>
+                      <p>
+                        The mission brings together eight strategic pillars,
+                        seventeen major programmes, 28 objectives and 59
+                        time-bound actions in its first-phase Action Plan.
+                      </p>
+                      <p>
+                        Every department concerned with industry and production
+                        will have an export cell, while every district will have
+                        an export target and an Export Promotion Centre.
+                      </p>
+                      <p>
+                        The Action Plan builds on the state&apos;s existing
+                        policies, export infrastructure and institutional
+                        arrangements, with coordinated implementation and
+                        regular review.
+                      </p>
+                      <p>
+                        Together, these efforts aim to create a stronger, more
+                        competitive and globally connected export ecosystem for
+                        Madhya Pradesh.
                       </p>
                     </div>
-
-                    <div className="mt-5 border-t border-slate-200/80 pt-3.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#154378]">
-                      Government of Madhya Pradesh
-                    </div>
                   </div>
-                </div>
-
-                {/* Message Body */}
-                <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h4 className="font-serif-gov text-[22px] font-bold leading-[1.3] text-[#0B2545]">
-                    A Coordinated Roadmap for Export Growth
-                  </h4>
-
-                  <div className="mt-4 space-y-3.5 text-[14.5px] leading-[1.78] text-slate-600">
-                    <p>
-                      Mission Export from Madhya Pradesh provides a clear
-                      roadmap to transform the state&apos;s export ecosystem.
-                    </p>
-                    <p>
-                      The mission brings together eight strategic pillars,
-                      seventeen major programmes, 28 objectives and 59
-                      time-bound actions in its first-phase Action Plan.
-                    </p>
-                    <p>
-                      Every department concerned with industry and production
-                      will have an export cell, while every district will have
-                      an export target and an Export Promotion Centre.
-                    </p>
-                    <p>
-                      The Action Plan builds on the state&apos;s existing
-                      policies, export infrastructure and institutional
-                      arrangements, with coordinated implementation and regular
-                      review.
-                    </p>
-                    <p>
-                      Together, these efforts aim to create a stronger, more
-                      competitive and globally connected export ecosystem for
-                      Madhya Pradesh.
-                    </p>
-                  </div>
-                </div>
-              </article>
+                </article>
+              </div>
             </div>
           </div>
         </section>
 
         {/* =================================================================
-    5. THE EIGHT PILLARS — 3D Container + Animated Blue Corridor Line
-================================================================= */}
+            5. THE EIGHT PILLARS — Interactive 3D Container (PC + Mobile)
+        ================================================================= */}
         <section className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="js-reveal lg:col-span-5">
@@ -1731,57 +1905,69 @@ export default function Home() {
                 subtitle="Eight strategic pillars guiding exporter readiness, global market access, infrastructure, investment and district-level trade across Madhya Pradesh."
               />
 
-              {/* Smooth cross-fading active pillar brief */}
-              <div className="mt-7 min-h-[132px] rounded-xl border border-slate-200 border-l-[4px] border-l-[#1D5FA7] bg-[#F8FAFC] p-5">
+              <div className="mt-7 min-h-[136px] rounded-xl border border-slate-200 border-l-[4px] border-l-[#1D5FA7] bg-[#F8FAFC] p-5 shadow-sm">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentPillar.num}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#1D5FA7]">
+                    <div className="flex items-center justify-between gap-2 text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-[#1D5FA7]">
                       <span className="inline-flex items-center gap-2">
                         <CurrentPillarIcon className="h-4 w-4" />
                         <span>Active Pillar {currentPillar.num}</span>
                       </span>
-                      <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
+                      <span className="text-[11px] font-bold text-slate-400 tabular-nums">
                         {activePillar + 1} / {EIGHT_PILLARS.length}
                       </span>
                     </div>
-                    <h3 className="font-serif-gov mt-1.5 text-[20px] font-bold text-[#0B2545]">
+                    <h3 className="font-serif-gov mt-1.5 text-[20px] font-black text-[#051324]">
                       {currentPillar.num}. {currentPillar.title}
                     </h3>
-                    <p className="mt-1 text-[13.5px] leading-[1.6] text-slate-600">
+                    <p className="mt-1.5 text-[13.5px] font-medium leading-[1.6] text-[#334155]">
                       {currentPillar.desc}
                     </p>
                   </motion.div>
                 </AnimatePresence>
               </div>
 
-              {/* Quick Pillar Step Selector Pills */}
               <div
                 className="mt-4 flex flex-wrap gap-1.5"
                 role="tablist"
                 aria-label="Select Mission Pillar"
               >
-                {EIGHT_PILLARS.map((p, idx) => (
-                  <button
-                    key={p.num}
-                    type="button"
-                    role="tab"
-                    aria-selected={activePillar === idx}
-                    onClick={() => setActivePillar(idx)}
-                    className={`rounded-md px-2.5 py-1 text-[11.5px] font-bold tabular-nums transition-colors cursor-pointer ${
-                      activePillar === idx
-                        ? "bg-[#0B2545] text-white"
-                        : "border border-slate-200 bg-white text-slate-600 hover:border-[#1D5FA7] hover:text-[#0B2545]"
-                    }`}
-                  >
-                    {p.num}
-                  </button>
-                ))}
+                {EIGHT_PILLARS.map((p, idx) => {
+                  const isActive = activePillar === idx;
+                  return (
+                    <button
+                      key={p.num}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActivePillar(idx)}
+                      className={`relative rounded-md px-3 py-1.5 text-[12px] font-extrabold tabular-nums transition-colors cursor-pointer ${
+                        isActive
+                          ? "text-white"
+                          : "border border-slate-200 bg-white text-[#1E293B] hover:border-[#1D5FA7] hover:text-[#0B2545]"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="mp-active-pillar-pill"
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-md bg-[#0B2545]"
+                        />
+                      )}
+                      <span className="relative z-10">{p.num}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="mt-6">
@@ -1792,7 +1978,7 @@ export default function Home() {
                 >
                   <Link
                     to="/pillars"
-                    className="group inline-flex items-center gap-2 rounded-md bg-[#0B2545] px-6 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#154378]"
+                    className="group inline-flex items-center gap-2 rounded-md bg-[#0B2545] px-6 py-3 text-[14px] font-bold text-white transition-colors hover:bg-[#154378]"
                   >
                     <span>Explore All Pillars &amp; Programmes</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -1809,104 +1995,81 @@ export default function Home() {
             </div>
           </div>
 
-          {/* 4x2 Photographic Pillar Cards connected by Animated Blue Line */}
-          <div className="js-pillars-grid relative mt-14">
-            <svg
-              viewBox="0 0 1200 48"
-              fill="none"
-              className="mb-3 hidden h-12 w-full pointer-events-none lg:block"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M140 30 C 280 4, 340 44, 480 22 C 620 2, 710 42, 860 20 C 960 6, 1020 38, 1070 24"
-                stroke="#1D5FA7"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                className="js-route-line"
-                opacity="0.72"
-              />
-              <circle cx="140" cy="30" r="5" fill="#0B2545" />
-              <circle cx="450" cy="24" r="5" fill="#1D5FA7" />
-              <circle cx="755" cy="28" r="5" fill="#1D5FA7" />
-              <circle cx="1070" cy="24" r="5" fill="#0B2545" />
-            </svg>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {EIGHT_PILLARS.map((pillar, idx) => {
-                const Icon = pillar.icon;
-                const isSelected = activePillar === idx;
-                return (
-                  <div key={pillar.num} className="js-reveal h-full">
-                    <motion.div
-                      whileHover={{ y: -4 }}
-                      transition={{ duration: 0.22 }}
-                      className="h-full"
+          <div className="js-stagger-grid mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {EIGHT_PILLARS.map((pillar, idx) => {
+              const Icon = pillar.icon;
+              const isSelected = activePillar === idx;
+              return (
+                <div key={pillar.num} className="js-stagger-item h-full">
+                  <motion.div
+                    whileHover={{ y: -5 }}
+                    transition={{ duration: 0.22 }}
+                    className="h-full"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setActivePillar(idx)}
+                      onMouseEnter={() => setActivePillar(idx)}
+                      className={`group flex h-full w-full flex-col overflow-hidden rounded-xl border text-left transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-[#1D5FA7] bg-[#F2F7FC] shadow-md ring-1 ring-[#1D5FA7]/25"
+                          : "border-slate-200 bg-white shadow-[0_2px_12px_-6px_rgba(11,37,69,0.1)] hover:border-[#1D5FA7]/55"
+                      }`}
                     >
-                      <button
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setActivePillar(idx)}
-                        onMouseEnter={() => setActivePillar(idx)}
-                        className={`group flex h-full w-full flex-col overflow-hidden rounded-xl border text-left transition-all cursor-pointer ${
-                          isSelected
-                            ? "border-[#1D5FA7] bg-[#F2F7FC] shadow-md ring-1 ring-[#1D5FA7]/25"
-                            : "border-slate-200 bg-white shadow-[0_2px_10px_-6px_rgba(11,37,69,0.08)] hover:border-[#1D5FA7]/55"
-                        }`}
-                      >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F2F57]">
-                          <SmartPhoto
-                            src={pillar.image}
-                            alt={pillar.alt}
-                            label={`Pillar ${pillar.num}`}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                          />
-                          <span
-                            className={`absolute top-3 right-3 rounded-md px-2.5 py-0.5 text-[11px] font-bold tabular-nums backdrop-blur-sm ${
-                              isSelected
-                                ? "bg-[#1D5FA7] text-white"
-                                : "bg-[#0B2545]/85 text-white"
-                            }`}
-                          >
-                            {pillar.num}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F2F57]">
+                        <SmartPhoto
+                          src={pillar.image}
+                          alt={pillar.alt}
+                          label={`Pillar ${pillar.num}`}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+                        />
+                        <span
+                          className={`absolute top-3 right-3 rounded-md px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums backdrop-blur-sm ${
+                            isSelected
+                              ? "bg-[#1D5FA7] text-white"
+                              : "bg-[#0B2545]/90 text-white"
+                          }`}
+                        >
+                          {pillar.num}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between p-5">
+                        <div>
+                          <div className="flex items-center gap-2 text-[#154378]">
+                            <Icon className="h-4 w-4 shrink-0" />
+                            <h3 className="text-[15.5px] font-extrabold leading-[1.3] text-[#051324] group-hover:text-[#1D5FA7]">
+                              {pillar.num}. {pillar.title}
+                            </h3>
+                          </div>
+                          <p className="mt-2 text-[13px] font-medium leading-[1.6] text-[#334155]">
+                            {pillar.desc}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[12px] font-bold text-[#154378]">
+                          <span>
+                            {isSelected ? "Active on preview" : "Preview pillar"}
                           </span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </div>
-
-                        <div className="flex flex-1 flex-col justify-between p-5">
-                          <div>
-                            <div className="flex items-center gap-2 text-[#154378]">
-                              <Icon className="h-4 w-4 shrink-0" />
-                              <h3 className="text-[15.5px] font-bold leading-[1.3] text-[#0B2545] group-hover:text-[#1D5FA7]">
-                                {pillar.num}. {pillar.title}
-                              </h3>
-                            </div>
-                            <p className="mt-2 text-[13px] leading-[1.6] text-slate-600">
-                              {pillar.desc}
-                            </p>
-                          </div>
-
-                          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[12px] font-semibold text-[#154378]">
-                            <span>
-                              {isSelected
-                                ? "Active on preview"
-                                : "Preview pillar"}
-                            </span>
-                            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          </div>
-                        </div>
-                      </button>
-                    </motion.div>
-                  </div>
-                );
-              })}
-            </div>
+                      </div>
+                    </button>
+                  </motion.div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
         {/* =================================================================
-            6. KEY EXPORT SECTORS – 2025-26 (Modern Swiss Report + Ring Gauge)
+            6. KEY EXPORT SECTORS – 2025-26 (Smooth 2.2s+ % & Ring Gauge)
         ================================================================= */}
-        <section className="js-sector-section border-y border-slate-200/80 bg-[#F8FAFC] py-16 lg:py-24">
+        <section
+          ref={sectorRef}
+          className="js-sector-section border-y border-slate-200/80 bg-[#F8FAFC] py-16 lg:py-24"
+        >
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
             <div className="js-reveal flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 lg:flex-row lg:items-end">
               <SectionHeading
@@ -1914,25 +2077,30 @@ export default function Home() {
                 title="Key Export Sectors – 2025-26"
                 subtitle="Madhya Pradesh has a diverse export base across engineering, pharmaceuticals, agriculture, textiles and other industries."
               />
-              <p className="shrink-0 text-[12px] font-medium text-slate-500">
+              <p className="shrink-0 text-[12px] font-semibold text-[#475569]">
                 Source: DGCI&amp;S, 2025-26 · Department of Commerce
               </p>
             </div>
 
             <div className="mt-10 grid grid-cols-1 items-stretch gap-7 lg:grid-cols-12 lg:gap-8">
-              {/* Left: Airy Hairline Horizontal Bar Chart */}
               <div className="js-reveal flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm lg:col-span-7">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <h3 className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
+                  <h3 className="text-[12.5px] font-extrabold uppercase tracking-[0.12em] text-[#051324]">
                     Share of Goods Exports
                   </h3>
-                  <span className="rounded-md bg-[#EFF6FF] px-2.5 py-1 text-[11.5px] font-bold text-[#1D5FA7]">
-                    Top 4 ≈ 84%
+                  <span className="rounded-md bg-[#EFF6FF] px-2.5 py-1 text-[11.5px] font-extrabold text-[#154378]">
+                    Top 4 ≈{" "}
+                    <CountUp
+                      target={84}
+                      suffix="%"
+                      duration={2400}
+                      active={sectorIn}
+                    />
                   </span>
                 </div>
 
                 <div className="mt-4 divide-y divide-slate-100">
-                  {EXPORT_SECTORS.map((sec) => {
+                  {EXPORT_SECTORS.map((sec, idx) => {
                     const dimmed =
                       activeSector !== null && activeSector !== sec.name;
                     return (
@@ -1945,19 +2113,25 @@ export default function Home() {
                         }`}
                       >
                         <div className="flex items-center justify-between gap-4 text-[13.5px] sm:text-[14px]">
-                          <span className="flex items-center gap-2.5 font-semibold text-[#0B2545]">
+                          <span className="flex items-center gap-2.5 font-bold text-[#051324]">
                             <span
                               className="h-2.5 w-2.5 shrink-0 rounded-full"
                               style={{ backgroundColor: sec.color }}
                             />
                             {sec.name}
                           </span>
-                          <span className="font-bold text-[#0B2545] tabular-nums">
-                            {sec.share.toFixed(1)}%
+                          <span className="font-black text-[#051324] tabular-nums">
+                            <CountUp
+                              target={sec.share}
+                              decimals={1}
+                              suffix="%"
+                              duration={2200 + idx * 90}
+                              active={sectorIn}
+                            />
                           </span>
                         </div>
 
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
                             data-width={`${(sec.share / 30) * 100}%`}
                             className="js-sector-bar h-full rounded-full"
@@ -1973,11 +2147,10 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right: Authoritative Navy Highlight Panel with Animated Ring */}
               <div className="js-reveal flex lg:col-span-5">
-                <div className="flex w-full flex-col justify-between rounded-xl border-t-[4px] border-t-[#3B82C4] bg-[#0B2545] p-7 sm:p-9 text-white shadow-sm">
+                <div className="flex w-full flex-col justify-between rounded-xl border-t-[4px] border-t-[#3B82C4] bg-[#0B2545] p-7 sm:p-9 text-white shadow-md">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#93C5FD]">
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#93C5FD]">
                       Key Highlight
                     </p>
 
@@ -2009,25 +2182,31 @@ export default function Home() {
                             whileInView={{
                               strokeDashoffset: ringC * (1 - 0.84),
                             }}
-                            viewport={{ once: true, amount: 0.35 }}
+                            viewport={{ once: true, amount: 0.25 }}
                             transition={{
-                              duration: 1.15,
+                              duration: 2.2,
                               ease: [0.22, 1, 0.36, 1],
                             }}
                           />
                         </svg>
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="font-serif-gov text-[20px] font-bold tabular-nums text-white">
-                            ~84%
+                          <span className="font-serif-gov text-[20px] font-black tabular-nums text-white">
+                            <CountUp
+                              target={84}
+                              prefix="~"
+                              suffix="%"
+                              duration={2400}
+                              active={sectorIn}
+                            />
                           </span>
                         </div>
                       </div>
 
                       <div>
-                        <p className="font-serif-gov text-[22px] font-bold leading-[1.2] text-white">
+                        <p className="font-serif-gov text-[22px] font-black leading-[1.2] text-white">
                           Top Four Export Sectors
                         </p>
-                        <p className="mt-1 text-[13px] text-slate-300">
+                        <p className="mt-1 text-[13px] font-medium text-slate-300">
                           Engineering, Pharma, Agri &amp; Textiles
                         </p>
                       </div>
@@ -2039,12 +2218,12 @@ export default function Home() {
                         style={{ width: "84%" }}
                       />
                     </div>
-                    <div className="mt-2 flex justify-between text-[11.5px] text-slate-300">
+                    <div className="mt-2 flex justify-between text-[11.5px] font-semibold text-slate-300">
                       <span>Top 4 Sectors (~84%)</span>
                       <span>Others (~16%)</span>
                     </div>
 
-                    <p className="mt-6 text-[14.5px] leading-[1.72] text-slate-200">
+                    <p className="mt-6 text-[14.5px] font-medium leading-[1.72] text-slate-200">
                       The four leading sectors together account for
                       approximately 84% of the state&apos;s goods exports.
                     </p>
@@ -2056,8 +2235,8 @@ export default function Home() {
                       whileTap={{ scale: 0.98 }}
                     >
                       <Link
-                        to="/districts"
-                        className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-[13.5px] font-bold text-[#0B2545] transition-colors hover:bg-[#EFF6FF]"
+                        to="/district"
+                        className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-[13.5px] font-extrabold text-[#0B2545] transition-colors hover:bg-[#EFF6FF]"
                       >
                         <span>Explore District Export Opportunities</span>
                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -2071,7 +2250,7 @@ export default function Home() {
         </section>
 
         {/* =================================================================
-            7. RESOURCES FOR EXPORTERS & LATEST UPDATES
+            7. OFFICIAL DOCUMENTS & POLICIES (Highlighted Modern Sarkari)
         ================================================================= */}
         <section className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="js-reveal flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 lg:flex-row lg:items-end">
@@ -2084,8 +2263,8 @@ export default function Home() {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                 <Link
-                  to="/resources"
-                  className="group inline-flex items-center gap-2 rounded-md bg-[#0B2545] px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#154378]"
+                  to="/resource"
+                  className="group inline-flex items-center gap-2 rounded-md bg-[#0B2545] px-5 py-2.5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#154378]"
                 >
                   <span>View All Resources</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -2094,8 +2273,8 @@ export default function Home() {
 
               <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                 <Link
-                  to="/resources"
-                  className="group inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-2.5 text-[13.5px] font-semibold text-[#0B2545] transition-colors hover:border-[#0B2545] hover:bg-[#F8FAFC]"
+                  to="/resource"
+                  className="group inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-2.5 text-[13.5px] font-bold text-[#0B2545] transition-colors hover:border-[#0B2545] hover:bg-[#F8FAFC]"
                 >
                   <span>View All Updates</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -2105,121 +2284,181 @@ export default function Home() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Left: Modern Open Document Ledger */}
             <div className="js-reveal lg:col-span-7">
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div className="flex items-center justify-between border-b border-slate-200 bg-[#F8FAFC] px-6 py-4">
-                  <h3 className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
-                    Official Documents &amp; Policies
-                  </h3>
-                  <span className="text-[12px] font-medium text-slate-500 tabular-nums">
-                    05 Listed
+              <div className="overflow-hidden rounded-2xl border border-[#0B2545]/20 bg-white shadow-[0_10px_32px_-16px_rgba(11,37,69,0.22)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#1D5FA7] bg-[#0B2545] px-6 py-[18px] sm:py-5 text-white">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-[#154378] text-[#93C5FD]">
+                      <FileCheck2 className="h-[18px] w-[18px]" />
+                    </span>
+                    <div>
+                      <h3 className="text-[13.5px] font-extrabold uppercase tracking-[0.12em] text-white">
+                        Official Documents &amp; Policies
+                      </h3>
+                      <p className="mt-0.5 text-[11.5px] font-medium text-[#BFDBFE]">
+                        Verified Mission Publications &amp; State Guidelines
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-md border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.1em] text-white tabular-nums">
+                    05 Publications
                   </span>
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-200/80">
                   {EXPORTER_RESOURCES.map((res) => (
                     <Link
                       key={res.num}
                       to={res.to}
-                      className="group flex items-center justify-between gap-4 px-6 py-[18px] transition-colors hover:bg-[#F4F8FC]"
+                      className={`group relative flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between transition-all duration-200 ${
+                        res.featured
+                          ? "border-l-[4px] border-l-[#0B2545] bg-[#EFF6FF]/75 hover:bg-[#E0ECFA]/70"
+                          : "border-l-[4px] border-l-transparent bg-white hover:border-l-[#1D5FA7] hover:bg-[#F4F8FD]"
+                      }`}
                     >
-                      <div className="flex items-start gap-4">
-                        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-[#F8FAFC] text-[#0B2545] transition-colors group-hover:border-[#0B2545] group-hover:bg-[#0B2545] group-hover:text-white">
-                          <FileText className="h-4 w-4" />
+                      <div className="flex items-start gap-4 min-w-0">
+                        <span
+                          className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                            res.featured
+                              ? "bg-[#0B2545] text-white shadow-sm"
+                              : "border border-slate-200 bg-[#F4F7FB] text-[#0B2545] group-hover:border-[#0B2545] group-hover:bg-[#0B2545] group-hover:text-white"
+                          }`}
+                        >
+                          <FileText className="h-[18px] w-[18px]" />
                         </span>
-                        <div>
-                          <h4 className="text-[14.5px] font-semibold leading-[1.42] text-[#0B2545] transition-colors group-hover:text-[#1D5FA7]">
+
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {res.featured && (
+                              <span className="rounded bg-[#1D5FA7] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white">
+                                Featured
+                              </span>
+                            )}
+                            <span
+                              className={`rounded px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] ${res.badgeStyle}`}
+                            >
+                              {res.category}
+                            </span>
+                          </div>
+
+                          <h4 className="mt-1.5 text-[15px] font-extrabold leading-[1.4] text-[#051324] transition-colors group-hover:text-[#154378]">
                             <span className="mr-1.5 text-[#1D5FA7] tabular-nums">
                               {res.num}.
                             </span>
                             {res.title}
                           </h4>
-                          <span className="mt-1 inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                            {res.category}
-                          </span>
+
+                          <p className="mt-1 text-[12.5px] font-medium text-[#475569]">
+                            {res.subtitle}
+                          </p>
                         </div>
                       </div>
-                      <Download className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-[#0B2545]" />
+
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1.5 self-start sm:self-center rounded-md px-3.5 py-2 text-[12px] font-extrabold transition-all ${
+                          res.featured
+                            ? "bg-[#0B2545] text-white group-hover:bg-[#1D5FA7]"
+                            : "border border-slate-300 bg-white text-[#0B2545] group-hover:border-[#0B2545] group-hover:bg-[#0B2545] group-hover:text-white"
+                        }`}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>View PDF</span>
+                      </span>
                     </Link>
                   ))}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-[#F8FAFC] px-6 py-3.5 text-[12px] font-semibold text-[#334155]">
+                  <span>
+                    Updated annually as per the Mission Action Plan schedule.
+                  </span>
+                  <Link
+                    to="/resource"
+                    className="inline-flex items-center gap-1 font-extrabold text-[#154378] hover:text-[#0B2545]"
+                  >
+                    <span>Open Repository</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
               </div>
             </div>
 
-            {/* Right: Clean Latest Updates + MPIDC Helpline Card */}
             <div className="js-reveal flex flex-col gap-6 lg:col-span-5">
               <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                  <h3 className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
+                <div className="flex items-center justify-between border-b-2 border-[#0B2545] pb-3">
+                  <h3 className="text-[12.5px] font-extrabold uppercase tracking-[0.12em] text-[#051324]">
                     Latest Updates
                   </h3>
-                  <span className="text-[12px] font-medium text-[#1D5FA7]">
+                  <span className="text-[12px] font-bold text-[#1D5FA7]">
                     Official Releases
                   </span>
                 </div>
 
                 {LATEST_UPDATES.map((item) => (
-                  <Link
+                  <motion.div
                     key={item.date}
-                    to={item.to}
-                    className="group flex gap-4 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_2px_10px_-6px_rgba(11,37,69,0.08)] transition-all hover:border-[#1D5FA7]/55 hover:shadow-md"
+                    whileHover={{ y: -3 }}
+                    transition={{ duration: 0.2 }}
                   >
-                    <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-[#0F2F57]">
-                      <SmartPhoto
-                        src={item.image}
-                        alt={item.alt}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1 py-0.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#1D5FA7]">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {item.date}
-                        </span>
-                        <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#154378]">
-                          {item.tag}
-                        </span>
+                    <Link
+                      to={item.to}
+                      className="group flex gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_3px_14px_-8px_rgba(11,37,69,0.12)] transition-all hover:border-[#1D5FA7]/60 hover:shadow-md"
+                    >
+                      <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-[#0F2F57]">
+                        <SmartPhoto
+                          src={item.image}
+                          alt={item.alt}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
                       </div>
-                      <p className="mt-1.5 text-[13.5px] font-semibold leading-[1.48] text-[#0B2545] transition-colors group-hover:text-[#1D5FA7]">
-                        {item.text}
-                      </p>
-                    </div>
-                  </Link>
+
+                      <div className="min-w-0 flex-1 py-0.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                          <span className="inline-flex items-center gap-1 font-bold text-[#1D5FA7]">
+                            <Calendar className="h-3.5 w-3.5" />
+                            {item.date}
+                          </span>
+                          <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#154378]">
+                            {item.tag}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-[13.5px] font-bold leading-[1.48] text-[#051324] transition-colors group-hover:text-[#1D5FA7]">
+                          {item.text}
+                        </p>
+                      </div>
+                    </Link>
+                  </motion.div>
                 ))}
               </div>
 
-              {/* Official MPIDC Helpline Card */}
-              <div className="rounded-xl border border-slate-200 border-l-[4px] border-l-[#0B2545] bg-[#F4F7FB] p-5">
+              <div className="rounded-xl border border-slate-200 border-l-[4px] border-l-[#0B2545] bg-[#F4F7FB] p-5 shadow-sm">
                 <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#0B2545] border border-slate-200">
-                    <Building2 className="h-4 w-4" />
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0B2545]">
+                    <Building2 className="h-[18px] w-[18px]" />
                   </span>
                   <div className="space-y-1.5 text-[13px]">
-                    <p className="font-bold text-[#0B2545]">
+                    <p className="text-[14px] font-extrabold text-[#051324]">
                       MPIDC Export Cell &amp; Helpline
                     </p>
-                    <p className="flex items-center gap-2 text-slate-700">
+                    <p className="flex items-center gap-2 text-[#1E293B]">
                       <Phone className="h-3.5 w-3.5 text-[#1D5FA7]" />
                       <a
                         href="tel:07552577145"
-                        className="font-semibold hover:text-[#1D5FA7]"
+                        className="font-bold hover:text-[#1D5FA7]"
                       >
                         0755-2577145
                       </a>
                     </p>
-                    <p className="flex items-center gap-2 text-slate-700 break-all">
+                    <p className="flex items-center gap-2 text-[#1E293B] break-all">
                       <Mail className="h-3.5 w-3.5 shrink-0 text-[#1D5FA7]" />
                       <a
                         href="mailto:export.investment@mpidc.co.in"
-                        className="font-semibold hover:text-[#1D5FA7]"
+                        className="font-bold hover:text-[#1D5FA7]"
                       >
                         export.investment@mpidc.co.in
                       </a>
                     </p>
-                    <p className="flex items-start gap-2 text-slate-600">
+                    <p className="flex items-start gap-2 font-medium text-[#334155]">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1D5FA7]" />
                       <span>21 Arera Hills, Bhopal 462011</span>
                     </p>
@@ -2233,23 +2472,55 @@ export default function Home() {
         {/* =================================================================
             8. INSTITUTIONAL FRAMEWORK & IMPLEMENTING AGENCIES
         ================================================================= */}
-        <section className="border-t border-slate-200 bg-[#F8FAFC] py-12">
+        <section className="border-t border-slate-200 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9] py-14 sm:py-16">
           <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
-            <p className="text-center text-[11.5px] font-bold uppercase tracking-[0.16em] text-slate-500">
-              Institutional Framework &amp; Implementing Agencies
-            </p>
-            <div className="mt-7 grid grid-cols-2 gap-y-6 gap-x-4 md:grid-cols-4 md:gap-0 md:divide-x md:divide-slate-200">
-              {INSTITUTIONAL_BODIES.map((org) => (
-                <div
-                  key={org.abbr}
-                  className="js-reveal flex flex-col items-center justify-center px-5 py-2 text-center"
-                >
-                  <span className="font-serif-gov text-[17px] font-bold tracking-[0.06em] text-[#0B2545]">
-                    {org.abbr}
-                  </span>
-                  <span className="mt-1 max-w-[230px] text-[12px] leading-[1.45] text-slate-600">
-                    {org.name}
-                  </span>
+            <div className="js-reveal flex flex-col items-center text-center">
+              <div className="flex items-center gap-2.5">
+                <span className="h-[2px] w-7 bg-[#1D5FA7]" aria-hidden="true" />
+                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-[#154378]">
+                  Institutional Framework &amp; Implementing Agencies
+                </p>
+                <span className="h-[2px] w-7 bg-[#1D5FA7]" aria-hidden="true" />
+              </div>
+              <h2 className="font-serif-gov mt-2.5 text-[24px] sm:text-[28px] font-black text-[#051324]">
+                Coordinated State &amp; Trade Execution
+              </h2>
+            </div>
+
+            <div className="js-stagger-grid mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {INSTITUTIONAL_BODIES.map((org, idx) => (
+                <div key={org.abbr} className="js-stagger-item h-full">
+                  <motion.div
+                    whileHover={{ y: -4 }}
+                    transition={{ duration: 0.2 }}
+                    className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_2px_14px_-8px_rgba(11,37,69,0.12)] transition-colors hover:border-[#1D5FA7]/55"
+                  >
+                    <span
+                      className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-[0.3] bg-[#0B2545] transition-all duration-300 group-hover:scale-x-100 group-hover:bg-[#1D5FA7]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-[#F4F7FB] font-serif-gov text-[12px] font-black text-[#0B2545] transition-colors group-hover:border-[#0B2545] group-hover:bg-[#0B2545] group-hover:text-white">
+                          {org.abbr.slice(0, 2)}
+                        </span>
+                        <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400 tabular-nums">
+                          0{idx + 1}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif-gov mt-4 text-[18px] font-black tracking-[0.02em] text-[#051324]">
+                        {org.abbr}
+                      </h3>
+                      <p className="mt-1.5 text-[13px] font-medium leading-[1.58] text-[#334155]">
+                        {org.name}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 border-t border-slate-100 pt-3 text-[11.5px] font-extrabold text-[#154378]">
+                      Mission Partner
+                    </div>
+                  </motion.div>
                 </div>
               ))}
             </div>
