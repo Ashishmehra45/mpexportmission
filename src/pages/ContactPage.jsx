@@ -28,8 +28,7 @@ export default function ContactPage() {
             Connect With the Mission Team
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-[#475569]">
-            Apni export readiness, sector cluster, ya scheme facilitation query yahan submit karo.
-            Live backend jodne ke liye <code>handleSubmit</code> me apna API POST endpoint connect kar dena.
+          5th floor, M.P. Industrial Development Corporation, 21 Arera Hills, Bhopal 462011
           </p>
 
           <div className="mt-8 space-y-4">

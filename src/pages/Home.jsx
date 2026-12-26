@@ -501,7 +501,7 @@ export default function HomePage() {
       {/* 5. Phase 1 Runs to 31 March 2031 — Animated Counters + Top-to-Bottom Dropping Bars */}
       <PhaseOneSection />
 
-      {/* 6. From the State Leadership — 3D Layered Portrait Quote Cards */}
+      {/* 6. From the State Leadership — Simple Large Portrait Quote Cards */}
       <section className="border-b border-[#e6decd] bg-[#f3ede1] py-20">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <div className="border-b border-[#ddd3be] pb-6">
@@ -517,30 +517,21 @@ export default function HomePage() {
             {LEADERSHIP_MESSAGES.map((leader) => (
               <div
                 key={leader.id}
-                className="group grid gap-6 border border-[#e2d8c5] bg-white p-6 shadow-[0_14px_34px_-22px_rgba(40,6,11,0.25)] transition hover:border-[#d4b46a] sm:grid-cols-[164px_1fr] sm:p-8"
+                className="grid gap-6 border border-[#e2d8c5] bg-white p-6 shadow-[0_14px_34px_-22px_rgba(40,6,11,0.25)] sm:grid-cols-[220px_1fr] sm:p-7 lg:grid-cols-[195px_1fr] lg:p-6 xl:grid-cols-[230px_1fr] xl:gap-7 xl:p-8"
               >
-                {/* Layered 3D Portrait Frame */}
-                <div className="portrait-frame-3d">
-                  <div className="portrait-inner-3d h-48 w-full sm:h-52">
-                    <div
-                      aria-hidden="true"
-                      className="absolute -bottom-2 -right-2 inset-0 border border-[#d4b46a] bg-[#28060b]"
-                      style={{ transform: "translateZ(-12px)" }}
+                {/* Simple Large Portrait */}
+                <div className="flex h-72 w-full items-center justify-center overflow-hidden border border-[#d8cfb9] bg-[#eee8da] sm:h-[290px] lg:h-[270px] xl:h-[320px]">
+                  {leader.photoUrl ? (
+                    <img
+                      src={leader.photoUrl}
+                      alt={leader.name}
+                      className="h-full w-full object-cover object-top"
                     />
-                    <div className="relative flex h-full w-full items-center justify-center overflow-hidden border border-[#d8cfb9] bg-[#eee8da]">
-                      {leader.photoUrl ? (
-                        <img
-                          src={leader.photoUrl}
-                          alt={leader.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="px-3 text-center text-[11px] font-semibold uppercase tracking-wider text-[#6e5e60]">
-                          {leader.photoLabel}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                  ) : (
+                    <span className="px-3 text-center text-[11px] font-semibold uppercase tracking-wider text-[#6e5e60]">
+                      {leader.photoLabel}
+                    </span>
+                  )}
                 </div>
 
                 {/* Editorial Pull Quote */}
@@ -549,7 +540,7 @@ export default function HomePage() {
                     <span className="font-editorial block text-5xl leading-none text-[#d4b46a]">
                       &ldquo;
                     </span>
-                    <p className="font-editorial -mt-2 text-lg leading-relaxed text-[#1b0e10] sm:text-[19.5px]">
+                    <p className="font-editorial -mt-2 text-lg leading-relaxed text-[#1b0e10] sm:text-[19px]">
                       {leader.quote}
                     </p>
                   </div>
@@ -566,7 +557,7 @@ export default function HomePage() {
                       className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#721420] hover:underline"
                     >
                       {leader.ctaLabel}{" "}
-                      <ArrowRight className="h-3.5 w-3.5 text-[#b89443] transition-transform group-hover:translate-x-1" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#b89443]" />
                     </Link>
                   </div>
                 </div>
@@ -576,7 +567,7 @@ export default function HomePage() {
         </div>
       </section>
 
-     {/* 7. Documents — All Interactive 3D Hardcover Booklets */}
+      {/* 7. Documents — All Interactive 3D Hardcover Booklets */}
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[#e6decd] pb-6 sm:flex-row sm:items-end">
           <div>
@@ -619,15 +610,24 @@ export default function HomePage() {
                 doc.downloads ||
                 (isFtaHandbook
                   ? [
-                      { label: "English", href: "/docs/fta-handbook-english.pdf" },
+                      {
+                        label: "English",
+                        href: "/docs/fta-handbook-english.pdf",
+                      },
                       { label: "हिन्दी", href: "/docs/fta-handbook-hindi.pdf" },
                     ]
                   : isFtaActionPlan
-                  ? [
-                      { label: "English", href: "/docs/fta-action-plan-english.pdf" },
-                      { label: "हिन्दी", href: "/docs/fta-action-plan-hindi.pdf" },
-                    ]
-                  : null);
+                    ? [
+                        {
+                          label: "English",
+                          href: "/docs/fta-action-plan-english.pdf",
+                        },
+                        {
+                          label: "हिन्दी",
+                          href: "/docs/fta-action-plan-hindi.pdf",
+                        },
+                      ]
+                    : null);
 
               return {
                 id: doc.id,
