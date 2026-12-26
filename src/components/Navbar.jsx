@@ -22,27 +22,25 @@ export default function Navbar() {
   const isActive = (to) => pathname === to || pathname.startsWith(`${to}/`);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#e6decd] bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b border-[#e6decd] bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
-        <div className="flex h-[68px] items-center justify-between gap-3 sm:h-[74px] lg:h-[78px]">
-          {/* Emblem + Responsive Brand (min-w-0 prevents pushing hamburger off-screen) */}
-          <Link to="/" className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5 lg:flex-none lg:shrink-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#e3dccb] bg-[#eee8da] text-[8.5px] font-medium tracking-wide text-[#5c4e50] sm:h-11 sm:w-11 sm:text-[10px] lg:h-12 lg:w-12">
-              Emblem
-            </div>
-            <div className="min-w-0 leading-tight">
-              <p className="font-editorial truncate text-[15px] font-semibold tracking-tight text-[#1b0e10] sm:text-[19px] lg:text-[22px]">
-                {MISSION_META.brandMain}{" "}
-                <span className="text-[#721420]">{MISSION_META.brandHighlight}</span>
-              </p>
-              <p className="mt-0.5 truncate text-[10px] font-medium tracking-wide text-[#5c4e50] sm:text-[11px]">
-                {MISSION_META.subtitle}
-              </p>
-            </div>
+        <div className="flex h-[60px] items-center justify-between gap-3 overflow-hidden sm:h-[74px] lg:h-[78px]">
+          <Link
+            to="/"
+            className="flex shrink-0 items-center focus:outline-none"
+          >
+            <img
+              src="/logo.jpeg"
+              alt="Mission Export from Madhya Pradesh"
+              className="h-14 w-auto origin-left scale-125 object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] sm:h-16 lg:h-[72px]"
+            />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Main navigation">
+          <nav
+            className="hidden items-center gap-5 lg:flex xl:gap-7"
+            aria-label="Main navigation"
+          >
             {NAV_LINKS.map((item) => {
               const active = isActive(item.to);
               return (

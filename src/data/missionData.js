@@ -14,7 +14,7 @@ export const MISSION_META = {
   contactCta: "Contact the Export Cell",
   baselineChartNote: "Base Year · Global Trade Trajectory",
   targetChartNote: "2035-36 · ₹7L Cr",
-  email: "exports@missionexportmp.example",
+  email: "export.investment@mpidc.co.in",
   phone: "+91 755 000 0000",
   address: "Arera Hills, Bhopal, Madhya Pradesh",
 };
@@ -129,6 +129,12 @@ export const FEATURED_DOCUMENT = {
   title: "Mission Export from Madhya Pradesh: Mission and Action Plan",
   ctaLabel: "Download PDF",
   to: "/documents",
+  downloads: [
+    {
+      label: "Download PDF",
+      href: "/docs/Mission_Export.pdf",
+    },
+  ],
 };
 
 export const POLICY_DOCUMENTS = [
@@ -145,6 +151,10 @@ export const POLICY_DOCUMENTS = [
     description: "Preferential tariffs and rules of origin",
     actionLabel: "PDF",
     to: "/documents",
+    downloads: [
+      { label: "English", href: "/docs/fta-handbook-english.pdf" },
+      { label: "हिन्दी", href: "/docs/fta-handbook-hindi.pdf" },
+    ],
   },
   {
     id: "d3",
@@ -152,6 +162,10 @@ export const POLICY_DOCUMENTS = [
     description: "State plan for using trade agreements",
     actionLabel: "PDF",
     to: "/documents",
+    downloads: [
+      { label: "English", href: "/docs/fta-action-plan-english.pdf" },
+      { label: "हिन्दी", href: "/docs/fta-action-plan-hindi.pdf" },
+    ],
   },
   {
     id: "d4",
@@ -170,17 +184,17 @@ export const PARTNER_LOGOS = [
   },
   {
     id: "mpidc",
-    logoUrl: "",
+    logoUrl: "/logos/mpidc.png",
     name: "M.P. Industrial Development Corporation",
   },
   {
     id: "invest-mp",
-    logoUrl: "",
+    logoUrl: "/logos/investmp.png",
     name: "Invest Madhya Pradesh",
   },
   {
     id: "msme",
-    logoUrl: "",
+    logoUrl: "/logos/msme.png",
     name: "Department of Micro, Small and Medium Enterprises",
   },
 ];

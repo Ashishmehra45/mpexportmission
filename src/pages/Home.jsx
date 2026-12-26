@@ -50,7 +50,13 @@ const START_ICON_MAP = {
 };
 
 // Reusable scroll-triggered animated counter (supports commas, ₹, lakh crore, X, etc.)
-function AnimatedCounter({ value, active = true, duration = 1300, delay = 0, padZero = 0 }) {
+function AnimatedCounter({
+  value,
+  active = true,
+  duration = 1300,
+  delay = 0,
+  padZero = 0,
+}) {
   const str = String(value);
   const match = str.match(/^([^0-9]*)([0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?)(.*)$/);
   const prefix = match ? match[1] : "";
@@ -125,7 +131,7 @@ function useInViewOnce(threshold = 0.2) {
           observer.disconnect();
         }
       },
-      { threshold }
+      { threshold },
     );
 
     observer.observe(el);
@@ -199,7 +205,9 @@ function PhaseOneSection() {
                       className="mb-2 hidden text-center text-[10px] font-medium text-[#f2ece2]/75 transition-all duration-500 group-hover:text-[#f1d489] sm:block"
                       style={{
                         opacity: inView ? 1 : 0,
-                        transform: inView ? "translateY(0px)" : "translateY(-18px)",
+                        transform: inView
+                          ? "translateY(0px)"
+                          : "translateY(-18px)",
                         transitionDelay: `${260 + i * 110}ms`,
                       }}
                     >
@@ -211,7 +219,9 @@ function PhaseOneSection() {
                       style={{
                         height: `${step.heightPct}%`,
                         opacity: inView ? 1 : 0,
-                        transform: inView ? "translateY(0%)" : "translateY(-135%)",
+                        transform: inView
+                          ? "translateY(0%)"
+                          : "translateY(-135%)",
                         transition:
                           "transform 780ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease",
                         transitionDelay: `${i * 110}ms`,
@@ -253,7 +263,8 @@ function PhaseOneSection() {
 export default function HomePage() {
   const navigate = useNavigate();
   const [hoveredPillarIdx, setHoveredPillarIdx] = useState(null);
-  const hoveredPillar = hoveredPillarIdx !== null ? PILLARS[hoveredPillarIdx] : null;
+  const hoveredPillar =
+    hoveredPillarIdx !== null ? PILLARS[hoveredPillarIdx] : null;
 
   const [heroStatsRef, heroStatsInView] = useInViewOnce(0.25);
   const [startRef, startInView] = useInViewOnce(0.18);
@@ -276,7 +287,9 @@ export default function HomePage() {
               <h1 className="font-editorial mt-4 text-4xl font-medium leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[58px]">
                 {MISSION_META.heroHeadlineLine1}{" "}
                 <span className="block">{MISSION_META.heroHeadlineLine2}</span>
-                <span className="italic text-[#d4b46a]">{MISSION_META.heroHeadlineAccent}</span>
+                <span className="italic text-[#d4b46a]">
+                  {MISSION_META.heroHeadlineAccent}
+                </span>
               </h1>
 
               <p className="mt-5 max-w-lg text-base leading-relaxed text-[#f2ece2]/88 sm:text-[17px]">
@@ -336,14 +349,20 @@ export default function HomePage() {
                   delay={idx * 150}
                 />
               </p>
-              <p className="mt-3 text-sm font-medium text-[#4a3d40]">{stat.label}</p>
+              <p className="mt-3 text-sm font-medium text-[#4a3d40]">
+                {stat.label}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
       {/* 3. Start Here — 3D Tilt Pathway Cards */}
-      <section id="start-here" ref={startRef} className="mx-auto max-w-7xl px-5 pb-8 pt-20 lg:px-8">
+      <section
+        id="start-here"
+        ref={startRef}
+        className="mx-auto max-w-7xl px-5 pb-8 pt-20 lg:px-8"
+      >
         <div className="border-b border-[#e6decd] pb-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#721420]">
             Start here
@@ -557,7 +576,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. Documents — Interactive 3D Hardcover Booklet + Policy Files */}
+     {/* 7. Documents — All Interactive 3D Hardcover Booklets */}
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[#e6decd] pb-6 sm:flex-row sm:items-end">
           <div>
@@ -576,99 +595,125 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-10 grid items-center gap-10 lg:grid-cols-12">
-          {/* Left: Interactive 3D Hardcover Edition 1 Booklet */}
-          <div className="flex flex-col items-center border border-[#e6decd] bg-[#f6f1e6] px-6 py-10 lg:col-span-5">
-            <div className="book-stage">
-              <div className="book-3d">
-                {/* Back cover */}
-                <div className="book-face-back" />
-                {/* Spine */}
-                <div className="book-spine" />
-                {/* Stacked cream paper edges */}
-                <div className="book-pages-right" />
-                <div className="book-pages-top" />
-                {/* Front burgundy & antique gold foil cover */}
-                <div className="book-face-front hero-wine-bg flex flex-col justify-between border border-[#d4b46a]/65 p-6 text-white">
-                  <div>
-                    <div className="flex items-center justify-between border-b border-[#d4b46a]/45 pb-3">
-                      <BookOpen className="h-5 w-5 text-[#d4b46a]" />
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#d4b46a]">
-                        Govt. of MP
-                      </span>
-                    </div>
-                    <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f1d489]">
-                      {FEATURED_DOCUMENT.edition}
-                    </p>
-                    <h3 className="font-editorial mt-3 text-[21px] font-medium leading-snug text-white">
-                      {FEATURED_DOCUMENT.title}
-                    </h3>
-                  </div>
+        {/* All Documents as 3D Hardcover Booklets */}
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              id: "featured-mission",
+              edition: FEATURED_DOCUMENT.edition,
+              title: FEATURED_DOCUMENT.title,
+              subtitle: "10X Goods Exports · 2035-36",
+              ctaLabel: FEATURED_DOCUMENT.ctaLabel,
+              to: FEATURED_DOCUMENT.to,
+              downloads: FEATURED_DOCUMENT.downloads || null,
+            },
+            ...POLICY_DOCUMENTS.map((doc) => {
+              const titleLower = (doc.title || "").toLowerCase();
+              const isFtaHandbook =
+                titleLower.includes("fta") && titleLower.includes("handbook");
+              const isFtaActionPlan =
+                titleLower.includes("fta") && titleLower.includes("action");
 
-                  <div className="border-t border-[#d4b46a]/40 pt-3">
-                    <div className="h-1 w-14 bg-[#d4b46a]" />
-                    <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-[#e6dfd2]/80">
-                      10X Goods Exports · 2035-36
-                    </p>
-                  </div>
-                </div>
-                <div className="book-shadow" />
-              </div>
-            </div>
+              // Agar missionData.js me downloads array nahi diya hai, toh default Hindi/English paths set ho jayenge
+              const autoDownloads =
+                doc.downloads ||
+                (isFtaHandbook
+                  ? [
+                      { label: "English", href: "/docs/fta-handbook-english.pdf" },
+                      { label: "हिन्दी", href: "/docs/fta-handbook-hindi.pdf" },
+                    ]
+                  : isFtaActionPlan
+                  ? [
+                      { label: "English", href: "/docs/fta-action-plan-english.pdf" },
+                      { label: "हिन्दी", href: "/docs/fta-action-plan-hindi.pdf" },
+                    ]
+                  : null);
 
-            <div className="mt-2 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#721420]">
-                {FEATURED_DOCUMENT.edition}
-              </p>
-              <Link
-                to={FEATURED_DOCUMENT.to}
-                className="mt-4 inline-flex items-center gap-2 rounded-sm bg-[#721420] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#5a0f19]"
-              >
-                <Download className="h-3.5 w-3.5 text-[#d4b46a]" />
-                {FEATURED_DOCUMENT.ctaLabel}
-              </Link>
-            </div>
-          </div>
+              return {
+                id: doc.id,
+                edition: doc.edition || doc.actionLabel || "Policy Document",
+                title: doc.title,
+                subtitle: doc.subtitle || "Mission Export · MP",
+                ctaLabel: doc.actionLabel || "Download PDF",
+                to: doc.to,
+                downloads: autoDownloads,
+              };
+            }),
+          ].map((book) => (
+            <div
+              key={book.id}
+              className="flex flex-col items-center justify-between border border-[#e6decd] bg-[#f6f1e6] px-6 py-9 transition-shadow hover:shadow-[0_14px_32px_-20px_rgba(40,6,11,0.28)]"
+            >
+              {/* 3D Hardcover Book */}
+              <div className="book-stage scale-[0.92] sm:scale-95">
+                <div className="book-3d">
+                  <div className="book-face-back" />
+                  <div className="book-spine" />
+                  <div className="book-pages-right" />
+                  <div className="book-pages-top" />
 
-          {/* Right: 4 Policy & Action Plan Document Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-            {POLICY_DOCUMENTS.map((doc) => {
-              const isDistrict = doc.actionLabel.includes("55");
-              const DocIcon = isDistrict ? Map : FileText;
-              return (
-                <Tilt3D
-                  key={doc.id}
-                  maxTilt={4}
-                  className="border border-[#e6decd] border-l-[3px] border-l-[#721420] bg-white shadow-[0_8px_24px_-18px_rgba(40,6,11,0.2)]"
-                >
-                  <Link
-                    to={doc.to}
-                    className="group flex h-full flex-col justify-between p-6"
-                  >
+                  <div className="book-face-front hero-wine-bg flex flex-col justify-between border border-[#d4b46a]/65 p-5 text-white">
                     <div>
-                      <div className="flex items-center justify-between">
-                        <DocIcon className="h-5 w-5 text-[#721420]" />
-                        <span className="rounded-sm bg-[#f3ede1] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8a6a1f]">
-                          {doc.actionLabel}
+                      <div className="flex items-center justify-between border-b border-[#d4b46a]/45 pb-2.5">
+                        <BookOpen className="h-4 w-4 text-[#d4b46a]" />
+                        <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#d4b46a]">
+                          Govt. of MP
                         </span>
                       </div>
-                      <h3 className="font-editorial mt-4 text-xl font-medium text-[#1b0e10] group-hover:text-[#721420]">
-                        {doc.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#5c4e50]">
-                        {doc.description}
+                      <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f1d489]">
+                        {book.edition}
                       </p>
+                      <h3 className="font-editorial mt-2.5 text-[19px] font-medium leading-snug text-white">
+                        {book.title}
+                      </h3>
                     </div>
 
-                    <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#721420]">
-                      <span>{doc.actionLabel}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#b89443] transition-transform group-hover:translate-x-1" />
+                    <div className="border-t border-[#d4b46a]/40 pt-2.5">
+                      <div className="h-1 w-12 bg-[#d4b46a]" />
+                      <p className="mt-2 text-[9.5px] uppercase tracking-[0.15em] text-[#e6dfd2]/80">
+                        {book.subtitle}
+                      </p>
                     </div>
+                  </div>
+
+                  <div className="book-shadow" />
+                </div>
+              </div>
+
+              {/* Bottom Title & Download Buttons */}
+              <div className="mt-3 w-full text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#721420]">
+                  {book.edition}
+                </p>
+
+                {book.downloads ? (
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                    {book.downloads.map((file) => (
+                      <a
+                        key={file.label}
+                        href={file.href}
+                        download
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#721420] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#5a0f19]"
+                      >
+                        <Download className="h-3.5 w-3.5 text-[#d4b46a]" />
+                        {file.label}
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <Link
+                    to={book.to}
+                    className="mt-4 inline-flex items-center gap-2 rounded-sm bg-[#721420] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#5a0f19]"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#d4b46a]" />
+                    {book.ctaLabel}
                   </Link>
-                </Tilt3D>
-              );
-            })}
-          </div>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
